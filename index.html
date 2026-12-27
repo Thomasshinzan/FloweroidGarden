@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Floweroid Garden</title>
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="workshop.css" />
+  <link rel="stylesheet" href="garden.css" />
+  <link rel="stylesheet" href="puzzle.css" />
+</head>
+<body>
+  <div id="app">
+    <!-- 全画面共通：上部ステータスバー -->
+    <header class="status-header">
+      <div class="gold-bar">
+        <span class="res-icon">🪙</span>
+        <span class="res-label">資金</span>
+        <span id="status-gold" class="res-value">0</span>
+        <span class="res-unit">G</span>
+      </div>
+      <div id="status-materials" class="materials-grid"></div>
+    </header>
+
+    <!-- メインコンテンツエリア -->
+    <main class="screen-container">
+      <!-- 1. スタート（ホーム）画面 -->
+      <section id="screen-home" class="screen active">
+        <div class="title-emblem">
+          <div class="emblem-ornament">❖ ─── ❀ ─── ❖</div>
+          <h1 id="game-title" class="game-title">Floweroid Garden</h1>
+          <p id="game-subtitle" class="game-subtitle">〜花と歯車のドール工房〜</p>
+          <div class="emblem-ornament">❖ ───────── ❖</div>
+        </div>
+
+        <div class="showcase-card">
+          <div class="showcase-frame">
+            <span id="home-showcase-icon" class="showcase-doll-icon">🌹</span>
+          </div>
+          <p id="home-showcase-name" class="showcase-doll-title">展示ドール：未設定</p>
+          <p id="home-target-info" class="showcase-caption">現在の目標：未設定（工房のガチャで設計図を獲得しよう）</p>
+        </div>
+
+        <nav class="main-menu">
+          <button class="menu-btn btn-workshop" data-target="screen-workshop">
+            <span class="btn-icon">🕰️</span>
+            <div class="btn-text">
+              <span class="btn-main">ドール工房</span>
+              <span class="btn-sub">レシピガチャ・設計図確認・ドール製作</span>
+            </div>
+            <span class="btn-arrow">▶</span>
+          </button>
+
+          <button class="menu-btn btn-puzzle" id="btn-home-puzzle">
+            <span class="btn-icon">🧩</span>
+            <div class="btn-text">
+              <span class="btn-main">素材採集パズル</span>
+              <span id="home-puzzle-sub" class="btn-sub">資金とドール素材を集める</span>
+            </div>
+            <span class="btn-arrow">▶</span>
+          </button>
+
+          <button class="menu-btn btn-garden" data-target="screen-garden">
+            <span class="btn-icon">🌿</span>
+            <div class="btn-text">
+              <span class="btn-main">秘密の花園</span>
+              <span class="btn-sub">完成したドールのコレクション (<span id="garden-count">0</span>/<span id="garden-total">100</span>)</span>
+            </div>
+            <span class="btn-arrow">▶</span>
+          </button>
+        </nav>
+
+        <div class="home-footer-bar">
+          <span class="save-indicator">💾 自動セーブ有効</span>
+          <button id="btn-reset-save" class="reset-save-btn">データ初期化</button>
+        </div>
+      </section>
+
+      <!-- 2. ドール工房画面 -->
+      <section id="screen-workshop" class="screen">
+        <div class="screen-top-bar">
+          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <h2 class="screen-heading">🕰️ ドール工房</h2>
+          <span id="workshop-progress" class="badge-pill">レシピ 0/100</span>
+        </div>
+
+        <div class="recipe-acquire-bar">
+          <button id="btn-recipe-gacha" class="acquire-btn gacha-btn">
+            <span class="acq-title">🔮 設計図ガチャ</span>
+            <span class="acq-cost">🪙 100 G（ランダム1種）</span>
+          </button>
+          <button id="btn-recipe-select" class="acquire-btn select-btn">
+            <span class="acq-title">📜 リストから選択</span>
+            <span class="acq-cost">🪙 10,000 G（指定解放）</span>
+          </button>
+        </div>
+
+        <div class="season-tabs" id="season-tabs">
+          <button class="season-tab active" data-season="all">すべて</button>
+          <button class="season-tab" data-season="春">🌸 春</button>
+          <button class="season-tab" data-season="夏">🌻 夏</button>
+          <button class="season-tab" data-season="秋">🍁 秋</button>
+          <button class="season-tab" data-season="冬">❄️ 冬</button>
+        </div>
+
+        <div id="workshop-list" class="workshop-list"></div>
+
+        <!-- ガチャ結果モーダル -->
+        <div id="gacha-modal" class="overlay-modal hidden">
+          <div class="modal-card">
+            <h3>✨ 新しい設計図を獲得！</h3>
+            <div id="gacha-result-body" class="gacha-result-body"></div>
+            <button id="btn-close-gacha" class="modal-close-btn">工房リストへ追加</button>
+          </div>
+        </div>
+
+        <!-- 10,000G 指名解放モーダル -->
+        <div id="select-recipe-modal" class="overlay-modal hidden">
+          <div class="modal-card modal-card-tall">
+            <div class="modal-header-row">
+              <h3>📜 設計図を指定解放 (10,000G)</h3>
+              <button id="btn-close-select" class="mini-back-btn">✕</button>
+            </div>
+            <p class="modal-sub">未獲得のレシピから好きな花を選んで解放します</p>
+            <div id="unobtained-recipe-list" class="unobtained-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. 秘密の花園画面（カリフの宮廷庭園・回遊ビュー） -->
+      <section id="screen-garden" class="screen">
+        <div class="screen-top-bar">
+          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <h2 class="screen-heading">🕌 秘密の花園</h2>
+          <span id="garden-badge-progress" class="badge-pill">展示 0/100</span>
+        </div>
+
+        <!-- 季節の離宮タブ -->
+        <div class="season-tabs harem-tabs" id="garden-season-tabs">
+          <button class="season-tab active" data-season="春">🌸 春の離宮</button>
+          <button class="season-tab" data-season="夏">🌻 夏の離宮</button>
+          <button class="season-tab" data-season="秋">🍁 秋の離宮</button>
+          <button class="season-tab" data-season="冬">❄️ 冬の離宮</button>
+        </div>
+
+        <!-- 妖艶な中世イスラム宮廷庭園ステージ（ドールたちが気ままに回遊） -->
+        <div id="harem-palace-stage" class="harem-palace-stage season-spring">
+          <!-- ムーア風尖頭アーチ装飾 -->
+          <div class="palace-arch-frame"></div>
+          <!-- 吊りランプ（モロッカンランタン） -->
+          <div class="palace-lantern left">🏮</div>
+          <div class="palace-lantern right">🏮</div>
+          <!-- 離宮タイトルプレート -->
+          <div id="palace-wing-title" class="palace-wing-title">✦ 春の薔薇回廊 ✦</div>
+
+          <!-- 中央の月光の泉（噴水） -->
+          <div class="palace-fountain">
+            <div class="fountain-ripple"></div>
+            <div class="fountain-core">⛲</div>
+          </div>
+
+          <!-- ペルシャ絨毯の幾何学フロア -->
+          <div class="persian-carpet"></div>
+
+          <!-- 花びら・香煙パーティクル層 -->
+          <div id="palace-petals-layer" class="palace-petals-layer"></div>
+
+          <!-- ドール回遊レイヤー -->
+          <div id="roaming-dolls-layer" class="roaming-dolls-layer"></div>
+
+          <!-- 未製作時の案内オーバーレイ -->
+          <div id="garden-empty-note" class="garden-empty-note hidden">
+            <p>この離宮にはまだドールがいません</p>
+            <span>工房で自動人形を製作すると、気ままに庭園を散策し始めます</span>
+          </div>
+        </div>
+
+        <!-- 下部：季節内ドール一覧バー＆選択中ドール操作 -->
+        <div class="garden-bottom-dock">
+          <div id="garden-roster-strip" class="garden-roster-strip"></div>
+        </div>
+
+        <!-- ドール鑑賞詳細モーダル -->
+        <div id="garden-detail-modal" class="overlay-modal hidden">
+          <div class="modal-card harem-detail-card">
+            <div class="modal-header-row">
+              <span id="detail-season-tag" class="badge-pill">🌸 春の花</span>
+              <button id="btn-close-garden-detail" class="mini-back-btn">✕</button>
+            </div>
+            <div class="detail-portrait">
+              <span id="detail-doll-icon" class="detail-icon">🌸</span>
+            </div>
+            <div>
+              <p id="detail-doll-kana" class="modal-sub">さくら</p>
+              <h3 id="detail-doll-name" class="detail-name">桜</h3>
+            </div>
+            <p id="detail-doll-desc" class="detail-desc"></p>
+            <button id="btn-set-showcase" class="modal-close-btn">🌟 ホーム画面に飾る</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. パズル画面 -->
+      <section id="screen-puzzle" class="screen">
+        <div class="puzzle-top-bar">
+          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <div class="moves-badge">
+            <span class="moves-label">MOVES</span>
+            <span id="puzzle-moves" class="moves-value">25</span>
+          </div>
+          <div id="combo-indicator" class="combo-badge">x1</div>
+        </div>
+
+        <div id="puzzle-goal-panel" class="puzzle-goal-panel">
+          <div class="goal-header">
+            <span id="goal-doll-title" class="goal-title">🎯 フリー採集モード</span>
+            <span id="goal-status-badge" class="goal-status">採集中</span>
+          </div>
+          <div id="goal-requirements" class="goal-req-grid"></div>
+        </div>
+
+        <div class="board-wrapper" id="puzzle-board-container">
+          <div id="grid-bg" class="grid-bg"></div>
+          <div id="tile-layer" class="tile-layer"></div>
+          <div id="fx-layer" class="fx-layer"></div>
+
+          <div id="puzzle-result-modal" class="result-modal hidden">
+            <div class="result-card">
+              <h3 id="result-title">採集完了</h3>
+              <p id="result-sub" class="result-sub">今回のパズルで獲得した資源</p>
+              <div id="result-summary" class="result-summary"></div>
+              <div class="result-actions">
+                <button id="btn-retry-puzzle" class="action-btn secondary">もう一度</button>
+                <button id="btn-result-workshop" class="action-btn primary">工房へ行く</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="session-loot-bar">
+          <span class="loot-title">今回獲得:</span>
+          <div id="session-loot-list" class="loot-items"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="script.js"></script>
+  <script src="garden.js"></script>
+  <script src="puzzleBoard.js"></script>
+  <script src="puzzleMain.js"></script>
+</body>
+</html>

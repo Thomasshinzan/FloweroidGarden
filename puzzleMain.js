@@ -1,0 +1,786 @@
+/**
+ * パズル進行・コンボ処理・演出・目標達成判定 (puzzleMain.js)
+ */
+(function () {
+  class FloweroidPuzzleGame extends window.FloweroidPuzzleBoard {
+    constructor() {
+      super();
+      this.initGridBackground();
+      this.bindEvents();
+    }
+
+    startNewStage() {
+      const cfg = window.App.gameState.config?.puzzleConfig || {};
+      this.moves = cfg.maxMoves || 25;
+      this.combo = 0;
+      this.isBusy = false;
+      this.stageCleared = false;
+      this.selectedCell = null;
+      this.lastSwappedCells = [];
+      this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
+
+      this.resultModal.classList.add("hidden");
+      this.tileLayer.innerHTML = "";
+      this.fxLayer.innerHTML = "";
+
+      this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const forbidden = new Set();
+          if (c >= 2 && this.grid[r][c - 1]?.type === this.grid[r][c - 2]?.type) {
+            forbidden.add(this.grid[r][c - 1].type);
+          }
+          if (r >= 2 && this.grid[r - 1][c]?.type === this.grid[r - 2][c]?.type) {
+            forbidden.add(this.grid[r - 1][c].type);
+          }
+          const type = this.getRandomTileType(forbidden);
+          this.grid[r][c] = this.createTileObject(type, r, c, r);
+        }
+      }
+
+      this.ensurePlayableBoard();
+      this.updateHUD();
+      this.renderGoalPanel();
+      this.renderSessionLoot();
+    }
+
+    bindEvents() {
+      this.boardContainer.addEventListener("pointerdown", (e) => {
+        if (this.isBusy || this.moves <= 0 || this.stageCleared) return;
+        const cell = this.getCellFromEvent(e);
+        if (!cell) return;
+        this.dragStart = { x: e.clientX, y: e.clientY, cell, swiped: false };
+      });
+
+      this.boardContainer.addEventListener("pointermove", (e) => {
+        if (!this.dragStart || this.dragStart.swiped || this.isBusy) return;
+        const dx = e.clientX - this.dragStart.x;
+        const dy = e.clientY - this.dragStart.y;
+        if (Math.abs(dx) > 20 || Math.abs(dy) > 20) {
+          this.dragStart.swiped = true;
+          const origin = this.dragStart.cell;
+          let targetR = origin.r;
+          let targetC = origin.c;
+          if (Math.abs(dx) > Math.abs(dy)) targetC += dx > 0 ? 1 : -1;
+          else targetR += dy > 0 ? 1 : -1;
+
+          this.clearSelection();
+          if (this.isValidCell(targetR, targetC)) {
+            this.attemptSwap(origin, { r: targetR, c: targetC });
+          }
+        }
+      });
+
+      window.addEventListener("pointerup", () => {
+        if (!this.dragStart) return;
+        const { cell, swiped } = this.dragStart;
+        this.dragStart = null;
+        if (!swiped && !this.isBusy && this.moves > 0 && !this.stageCleared) {
+          this.handleCellTap(cell);
+        }
+      });
+
+      document.getElementById("btn-retry-puzzle").addEventListener("click", () => {
+        this.startNewStage();
+      });
+    }
+
+    async handleCellTap(cell) {
+      const tapped = this.grid[cell.r]?.[cell.c];
+      if (!tapped) return;
+      const specDefs = window.PuzzleDefs.SPECIAL_DEFS;
+
+      if (this.selectedCell) {
+        if (this.selectedCell.r === cell.r && this.selectedCell.c === cell.c) {
+          if (tapped.specialId && specDefs[tapped.specialId]?.tapActivatable) {
+            this.clearSelection();
+            await this.activateSingleSpecialByTap(cell.r, cell.c);
+          } else {
+            this.clearSelection();
+          }
+          return;
+        } else if (this.isAdjacent(this.selectedCell, cell)) {
+          const from = { ...this.selectedCell };
+          this.clearSelection();
+          await this.attemptSwap(from, cell);
+          return;
+        }
+      }
+
+      if (tapped.specialId && specDefs[tapped.specialId]?.tapActivatable) {
+        this.clearSelection();
+        await this.activateSingleSpecialByTap(cell.r, cell.c);
+        return;
+      }
+
+      this.selectCell(cell.r, cell.c);
+    }
+
+    async activateSingleSpecialByTap(r, c) {
+      const tile = this.grid[r]?.[c];
+      if (!tile || !tile.specialId) return;
+
+      this.isBusy = true;
+      this.moves = Math.max(0, this.moves - 1);
+      this.combo = 1;
+      this.updateHUD();
+
+      await this.triggerSpecialActivationsAndCascade([
+        { r, c, specialId: tile.specialId, swappedWithType: null }
+      ]);
+
+      await this.finishTurnCheck();
+      this.isBusy = false;
+    }
+
+    async attemptSwap(posA, posB) {
+      this.isBusy = true;
+
+      const beforeA = this.grid[posA.r][posA.c];
+      const beforeB = this.grid[posB.r][posB.c];
+      const isSpecA = Boolean(beforeA?.specialId);
+      const isSpecB = Boolean(beforeB?.specialId);
+
+      this.swapTilesInGrid(posA, posB);
+      await this.sleep(this.timings.swap);
+
+      const movedA = this.grid[posB.r][posB.c];
+      const movedB = this.grid[posA.r][posA.c];
+
+      if (isSpecA && isSpecB) {
+        this.moves = Math.max(0, this.moves - 1);
+        this.combo = 1;
+        this.updateHUD();
+        await this.executeSpecialPairCombo(
+          { r: posB.r, c: posB.c, tile: movedA },
+          { r: posA.r, c: posA.c, tile: movedB }
+        );
+        await this.finishTurnCheck();
+        this.isBusy = false;
+        return;
+      }
+
+      if (isSpecA || isSpecB) {
+        this.moves = Math.max(0, this.moves - 1);
+        this.combo = 1;
+        this.updateHUD();
+
+        const triggers = [];
+        if (movedA?.specialId) {
+          triggers.push({ r: posB.r, c: posB.c, specialId: movedA.specialId, swappedWithType: movedB?.type || null });
+        }
+        if (movedB?.specialId) {
+          triggers.push({ r: posA.r, c: posA.c, specialId: movedB.specialId, swappedWithType: movedA?.type || null });
+        }
+        const simMatches = this.findAllMatches();
+        await this.triggerSpecialActivationsAndCascade(triggers, simMatches);
+        await this.finishTurnCheck();
+        this.isBusy = false;
+        return;
+      }
+
+      const matchData = this.findAllMatches();
+      if (matchData.cells.length === 0) {
+        this.swapTilesInGrid(posA, posB);
+        await this.sleep(this.timings.swap);
+        this.isBusy = false;
+        return;
+      }
+
+      this.lastSwappedCells = [posA, posB];
+      this.moves = Math.max(0, this.moves - 1);
+      this.combo = 0;
+      this.updateHUD();
+
+      await this.resolveCascadeLoop(matchData);
+      this.lastSwappedCells = [];
+
+      await this.finishTurnCheck();
+      this.isBusy = false;
+    }
+
+    async triggerSpecialActivationsAndCascade(initialTriggers, simMatches = { cells: [], groups: [] }) {
+      const destroySet = new Set();
+      const visuals = [];
+      const queue = [...initialTriggers];
+      const activated = new Set();
+
+      for (const cell of simMatches.cells) {
+        const k = `${cell.r},${cell.c}`;
+        destroySet.add(k);
+        const t = this.grid[cell.r]?.[cell.c];
+        if (t?.specialId && !activated.has(k)) {
+          queue.push({ r: cell.r, c: cell.c, specialId: t.specialId, swappedWithType: null });
+        }
+      }
+
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const k = `${curr.r},${curr.c}`;
+        if (activated.has(k)) continue;
+        activated.add(k);
+        destroySet.add(k);
+
+        const origin = this.grid[curr.r]?.[curr.c];
+        if (origin) origin.el.classList.add("skill-activating");
+
+        const eff = this.computeSingleSkillEffect(curr, destroySet);
+        visuals.push(eff);
+
+        for (const t of eff.targets) {
+          const tk = `${t.r},${t.c}`;
+          destroySet.add(tk);
+          const targetTile = this.grid[t.r]?.[t.c];
+          if (targetTile?.specialId && !activated.has(tk)) {
+            queue.push({ r: t.r, c: t.c, specialId: targetTile.specialId, swappedWithType: null });
+          }
+        }
+      }
+
+      this.playSkillEffects(visuals, true);
+      await this.sleep(220);
+
+      for (const k of destroySet) {
+        const [r, c] = k.split(",").map(Number);
+        const tile = this.grid[r]?.[c];
+        if (!tile) continue;
+        if (!tile.el.classList.contains("skill-activating")) tile.el.classList.add("matched");
+        this.spawnSparkles(r, c);
+      }
+
+      await this.sleep(this.timings.matchPop);
+
+      for (const k of destroySet) {
+        const [r, c] = k.split(",").map(Number);
+        this.collectAndRemoveTile(r, c);
+      }
+
+      await this.applyGravityAndRefill();
+      const nextMatches = this.findAllMatches();
+      if (nextMatches.cells.length > 0) {
+        await this.resolveCascadeLoop(nextMatches);
+      }
+    }
+
+    async executeSpecialPairCombo(primary, secondary) {
+      const specDefs = window.PuzzleDefs.SPECIAL_DEFS;
+      const rank1 = specDefs[primary.tile.specialId]?.rank;
+      const rank2 = specDefs[secondary.tile.specialId]?.rank;
+      const ranks = [rank1, rank2];
+
+      const destroySet = new Set();
+      const preserved = new Set();
+      const queue = [];
+      const activated = new Set([`${primary.r},${primary.c}`, `${secondary.r},${secondary.c}`]);
+
+      let title = "SPECIAL COMBO!";
+      let color = "#fbbf24";
+      let rectBounds = null;
+      const beams = [];
+
+      const addDestroy = (r, c) => {
+        if (!this.isValidCell(r, c) || !this.grid[r][c]) return;
+        const k = `${r},${c}`;
+        if (preserved.has(k)) return;
+        destroySet.add(k);
+        const t = this.grid[r][c];
+        if (t?.specialId && !activated.has(k)) {
+          queue.push({ r, c, specialId: t.specialId, swappedWithType: null });
+        }
+      };
+
+      const collectRect = () => {
+        const startR = Math.max(0, Math.min(primary.r, secondary.r) - 2);
+        const endR = Math.min(this.rows - 1, Math.max(primary.r, secondary.r) + 2);
+        const startC = Math.max(0, Math.min(primary.c, secondary.c) - 2);
+        const endC = Math.min(this.cols - 1, Math.max(primary.c, secondary.c) + 2);
+        rectBounds = { startR, endR, startC, endC };
+        for (let r = startR; r <= endR; r++) {
+          for (let c = startC; c <= endC; c++) addDestroy(r, c);
+        }
+      };
+
+      if (rank1 === "A" && rank2 === "A") {
+        title = "GRAND ALL CLEAR!";
+        color = "#fb7185";
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) addDestroy(r, c);
+        }
+      } else if (ranks.includes("A")) {
+        title = "2種資源全採集！";
+        color = "#f43f5e";
+        addDestroy(primary.r, primary.c);
+        addDestroy(secondary.r, secondary.c);
+        const types = [...window.PuzzleDefs.TILE_TYPES].sort(() => Math.random() - 0.5).slice(0, 2);
+        for (let r = 0; r < this.rows; r++) {
+          for (let c = 0; c < this.cols; c++) {
+            if (types.includes(this.grid[r][c]?.type)) addDestroy(r, c);
+          }
+        }
+      } else if (rank1 === "J" && rank2 === "J") {
+        title = "MEGA BLAST!";
+        color = "#38bdf8";
+        collectRect();
+      } else if (ranks.includes("J") && (ranks.includes("Q") || ranks.includes("K"))) {
+        const qOrK = rank1 === "Q" || rank1 === "K" ? primary : secondary;
+        preserved.add(`${qOrK.r},${qOrK.c}`);
+        title = "MEGA BLAST & ARROW!";
+        color = "#fbbf24";
+        collectRect();
+      } else if (rank1 === "Q" && rank2 === "Q") {
+        title = "縦3列一掃！";
+        color = "#fbbf24";
+        for (let dc = -1; dc <= 1; dc++) {
+          const col = primary.c + dc;
+          if (col >= 0 && col < this.cols) {
+            beams.push({ type: "vertical", index: col, styleClass: "" });
+            for (let r = 0; r < this.rows; r++) addDestroy(r, col);
+          }
+        }
+        addDestroy(secondary.r, secondary.c);
+      } else if (rank1 === "K" && rank2 === "K") {
+        title = "横3行一掃！";
+        color = "#c084fc";
+        for (let dr = -1; dr <= 1; dr++) {
+          const row = primary.r + dr;
+          if (row >= 0 && row < this.rows) {
+            beams.push({ type: "horizontal", index: row, styleClass: "king" });
+            for (let c = 0; c < this.cols; c++) addDestroy(row, c);
+          }
+        }
+        addDestroy(secondary.r, secondary.c);
+      } else {
+        title = "ROYAL CROSS!";
+        color = "#f59e0b";
+        Array.from(new Set([primary.c, secondary.c])).forEach((col) => {
+          beams.push({ type: "vertical", index: col, styleClass: "" });
+          for (let r = 0; r < this.rows; r++) addDestroy(r, col);
+        });
+        Array.from(new Set([primary.r, secondary.r])).forEach((row) => {
+          beams.push({ type: "horizontal", index: row, styleClass: "king" });
+          for (let c = 0; c < this.cols; c++) addDestroy(row, c);
+        });
+      }
+
+      [primary, secondary].forEach((node) => {
+        if (!preserved.has(`${node.r},${node.c}`)) node.tile.el.classList.add("skill-activating");
+      });
+
+      const visuals = [];
+      while (queue.length > 0) {
+        const trig = queue.shift();
+        const k = `${trig.r},${trig.c}`;
+        if (activated.has(k) || preserved.has(k)) continue;
+        activated.add(k);
+        destroySet.add(k);
+        const eff = this.computeSingleSkillEffect(trig, destroySet);
+        visuals.push(eff);
+        eff.targets.forEach((t) => {
+          const tk = `${t.r},${t.c}`;
+          if (preserved.has(tk)) return;
+          destroySet.add(tk);
+          const tt = this.grid[t.r]?.[t.c];
+          if (tt?.specialId && !activated.has(tk)) {
+            queue.push({ r: t.r, c: t.c, specialId: tt.specialId, swappedWithType: null });
+          }
+        });
+      }
+
+      this.showCutin(title, color);
+      this.renderComboBeamsAndZone(beams, rectBounds, destroySet, preserved);
+      if (visuals.length > 0) this.playSkillEffects(visuals, false);
+
+      await this.sleep(260);
+
+      for (const k of destroySet) {
+        if (preserved.has(k)) continue;
+        const [r, c] = k.split(",").map(Number);
+        const tile = this.grid[r]?.[c];
+        if (tile) {
+          tile.el.classList.add("matched");
+          this.spawnSparkles(r, c);
+        }
+      }
+
+      await this.sleep(this.timings.matchPop);
+
+      for (const k of destroySet) {
+        if (preserved.has(k)) continue;
+        const [r, c] = k.split(",").map(Number);
+        this.collectAndRemoveTile(r, c);
+      }
+
+      await this.applyGravityAndRefill();
+      const nextMatches = this.findAllMatches();
+      if (nextMatches.cells.length > 0) {
+        await this.resolveCascadeLoop(nextMatches);
+      }
+    }
+
+    async resolveCascadeLoop(initialMatchData) {
+      const specDefs = window.PuzzleDefs.SPECIAL_DEFS;
+      let current = initialMatchData;
+
+      while (current.cells.length > 0) {
+        this.combo++;
+        this.updateHUD(true);
+
+        const { spawnPlans, protectedKeys } = this.planSpecialSpawns(current.groups);
+        const triggers = [];
+        const destroySet = new Set();
+
+        for (const { r, c } of current.cells) {
+          const k = `${r},${c}`;
+          if (!protectedKeys.has(k)) destroySet.add(k);
+          const tile = this.grid[r][c];
+          if (tile?.specialId) {
+            triggers.push({ r, c, specialId: tile.specialId, swappedWithType: null });
+          }
+        }
+
+        const activated = new Set();
+        const visuals = [];
+        while (triggers.length > 0) {
+          const trig = triggers.shift();
+          const k = `${trig.r},${trig.c}`;
+          if (activated.has(k)) continue;
+          activated.add(k);
+          destroySet.add(k);
+
+          const eff = this.computeSingleSkillEffect(trig, destroySet);
+          visuals.push(eff);
+          for (const t of eff.targets) {
+            const tk = `${t.r},${t.c}`;
+            if (protectedKeys.has(tk)) continue;
+            destroySet.add(tk);
+            const tt = this.grid[t.r]?.[t.c];
+            if (tt?.specialId && !activated.has(tk)) {
+              triggers.push({ r: t.r, c: t.c, specialId: tt.specialId, swappedWithType: null });
+            }
+          }
+        }
+
+        if (visuals.length > 0) {
+          this.playSkillEffects(visuals, true);
+          await this.sleep(190);
+        }
+
+        for (const k of destroySet) {
+          const [r, c] = k.split(",").map(Number);
+          const tile = this.grid[r]?.[c];
+          if (tile) {
+            tile.el.classList.add("matched");
+            this.spawnSparkles(r, c);
+          }
+        }
+
+        for (const plan of spawnPlans) {
+          const spec = specDefs[plan.specialId];
+          if (spec) {
+            this.spawnSparkles(plan.r, plan.c);
+            this.showCutin(`${spec.icon} ${spec.name} 誕生！`, spec.color);
+          }
+        }
+
+        await this.sleep(this.timings.matchPop);
+
+        for (const k of destroySet) {
+          const [r, c] = k.split(",").map(Number);
+          this.collectAndRemoveTile(r, c);
+        }
+
+        for (const plan of spawnPlans) {
+          const tile = this.grid[plan.r]?.[plan.c];
+          if (tile) {
+            this.upgradeTileToSpecial(tile, plan.specialId);
+          }
+        }
+
+        this.lastSwappedCells = [];
+        await this.applyGravityAndRefill();
+        current = this.findAllMatches();
+      }
+    }
+
+    collectAndRemoveTile(r, c) {
+      const tile = this.grid[r]?.[c];
+      if (!tile) return;
+
+      const state = window.App.gameState;
+      const goldRate = state.config?.puzzleConfig?.goldPerTile || 50;
+
+      if (tile.type === "gold") {
+        state.gold += goldRate;
+        this.sessionLoot.gold += goldRate;
+      } else {
+        state.materials[tile.type] = (state.materials[tile.type] || 0) + 1;
+        this.sessionLoot[tile.type] = (this.sessionLoot[tile.type] || 0) + 1;
+      }
+
+      tile.el.remove();
+      this.grid[r][c] = null;
+
+      if (typeof window.renderStatus === "function") window.renderStatus();
+      this.renderGoalPanel();
+      this.renderSessionLoot();
+    }
+
+    async ensurePlayableBoard() {
+      if (this.findValidMove()) return;
+      this.showCutin("SHUFFLE! 盤面再配置", "#f3d078");
+      await this.sleep(500);
+
+      const coords = [];
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) coords.push({ r, c });
+      }
+      const tiles = coords.map((p) => this.grid[p.r][p.c]);
+
+      for (let attempt = 0; attempt < 40; attempt++) {
+        for (let i = tiles.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [tiles[i], tiles[j]] = [tiles[j], tiles[i]];
+        }
+        coords.forEach((p, idx) => {
+          this.grid[p.r][p.c] = tiles[idx];
+        });
+        if (this.findAllMatches().cells.length === 0 && this.findValidMove()) break;
+      }
+
+      coords.forEach((p) => this.updateTilePosition(this.grid[p.r][p.c], p.r, p.c, false));
+      await this.sleep(250);
+    }
+
+    async finishTurnCheck() {
+      const target = window.App.getTargetDoll();
+      if (target && window.App.canCraftDoll(target)) {
+        this.stageCleared = true;
+        this.showResultModal(true);
+        return;
+      }
+
+      if (this.moves <= 0) {
+        this.showResultModal(false);
+        return;
+      }
+
+      await this.ensurePlayableBoard();
+    }
+
+    playSkillEffects(skills, showCutin = true) {
+      const cellSpan = 100 / this.cols;
+      skills.forEach((entry, idx) => {
+        const { skill, pivot, orientation, targets } = entry;
+        if (!skill) return;
+        if (showCutin && idx === 0) {
+          this.showCutin(`${skill.icon} ${skill.name} 発動！`, skill.color);
+        }
+        if (orientation === "horizontal") {
+          const beam = document.createElement("div");
+          beam.className = "skill-beam king";
+          beam.style.left = "0%";
+          beam.style.width = "100%";
+          beam.style.top = `${(pivot.r + 0.25) * cellSpan}%`;
+          beam.style.height = `${cellSpan * 0.5}%`;
+          this.fxLayer.appendChild(beam);
+          setTimeout(() => beam.remove(), 480);
+        }
+        if (orientation === "vertical") {
+          const beam = document.createElement("div");
+          beam.className = "skill-beam vertical";
+          beam.style.top = "0%";
+          beam.style.height = "100%";
+          beam.style.left = `${(pivot.c + 0.25) * cellSpan}%`;
+          beam.style.width = `${cellSpan * 0.5}%`;
+          this.fxLayer.appendChild(beam);
+          setTimeout(() => beam.remove(), 480);
+        }
+        targets?.forEach((t) => {
+          const tile = this.grid[t.r]?.[t.c];
+          if (tile && !tile.el.classList.contains("skill-activating")) {
+            tile.el.classList.add("skill-targeted");
+          }
+        });
+      });
+    }
+
+    renderComboBeamsAndZone(beams, rectBounds, destroySet, preserved) {
+      const cellSpan = 100 / this.cols;
+      if (rectBounds) {
+        const zone = document.createElement("div");
+        zone.className = "combo-rect-zone";
+        zone.style.left = `${rectBounds.startC * cellSpan}%`;
+        zone.style.top = `${rectBounds.startR * cellSpan}%`;
+        zone.style.width = `${(rectBounds.endC - rectBounds.startC + 1) * cellSpan}%`;
+        zone.style.height = `${(rectBounds.endR - rectBounds.startR + 1) * cellSpan}%`;
+        this.fxLayer.appendChild(zone);
+        setTimeout(() => zone.remove(), 500);
+      }
+      beams.forEach((b) => {
+        const beam = document.createElement("div");
+        if (b.type === "horizontal") {
+          beam.className = `skill-beam ${b.styleClass || ""}`;
+          beam.style.left = "0%";
+          beam.style.width = "100%";
+          beam.style.top = `${(b.index + 0.2) * cellSpan}%`;
+          beam.style.height = `${cellSpan * 0.6}%`;
+        } else {
+          beam.className = `skill-beam vertical ${b.styleClass || ""}`;
+          beam.style.top = "0%";
+          beam.style.height = "100%";
+          beam.style.left = `${(b.index + 0.2) * cellSpan}%`;
+          beam.style.width = `${cellSpan * 0.6}%`;
+        }
+        this.fxLayer.appendChild(beam);
+        setTimeout(() => beam.remove(), 500);
+      });
+      destroySet.forEach((k) => {
+        if (preserved.has(k)) return;
+        const [r, c] = k.split(",").map(Number);
+        const tile = this.grid[r]?.[c];
+        if (tile && !tile.el.classList.contains("skill-activating")) {
+          tile.el.classList.add("skill-targeted");
+        }
+      });
+    }
+
+    showCutin(text, color = "#f3d078") {
+      const banner = document.createElement("div");
+      banner.className = "skill-cutin-banner";
+      banner.style.setProperty("--skill-color", color);
+      banner.textContent = text;
+      this.fxLayer.appendChild(banner);
+      setTimeout(() => banner.remove(), 1250);
+    }
+
+    spawnSparkles(r, c) {
+      const cellSpan = 100 / this.cols;
+      const cx = (c + 0.5) * cellSpan;
+      const cy = (r + 0.5) * cellSpan;
+      for (let i = 0; i < 5; i++) {
+        const p = document.createElement("div");
+        p.className = "sparkle-particle";
+        p.style.left = `${cx}%`;
+        p.style.top = `${cy}%`;
+        const angle = (Math.PI * 2 * i) / 5 + Math.random() * 0.4;
+        const dist = 16 + Math.random() * 14;
+        p.style.setProperty("--tx", `${Math.cos(angle) * dist}px`);
+        p.style.setProperty("--ty", `${Math.sin(angle) * dist}px`);
+        this.fxLayer.appendChild(p);
+        setTimeout(() => p.remove(), 550);
+      }
+    }
+
+    updateHUD(animateCombo = false) {
+      document.getElementById("puzzle-moves").textContent = this.moves;
+      const comboEl = document.getElementById("combo-indicator");
+      comboEl.textContent = `x${Math.max(1, this.combo)}`;
+      if (animateCombo && this.combo > 1) {
+        comboEl.classList.remove("combo-active");
+        void comboEl.offsetWidth;
+        comboEl.classList.add("combo-active");
+      } else {
+        comboEl.classList.remove("combo-active");
+      }
+    }
+
+    renderGoalPanel() {
+      const state = window.App.gameState;
+      const panel = document.getElementById("puzzle-goal-panel");
+      const titleEl = document.getElementById("goal-doll-title");
+      const statusEl = document.getElementById("goal-status-badge");
+      const reqGrid = document.getElementById("goal-requirements");
+
+      const target = window.App.getTargetDoll();
+      if (!target) {
+        panel.classList.remove("goal-cleared");
+        titleEl.textContent = "🎯 フリー採集モード";
+        statusEl.textContent = "自由採集";
+        statusEl.classList.remove("cleared");
+        reqGrid.innerHTML = "";
+        return;
+      }
+
+      const isMetAll = window.App.canCraftDoll(target);
+      titleEl.textContent = `🎯 目標：${target.icon} ${target.name}`;
+
+      if (isMetAll) {
+        panel.classList.add("goal-cleared");
+        statusEl.textContent = "条件達成！";
+        statusEl.classList.add("cleared");
+      } else {
+        panel.classList.remove("goal-cleared");
+        statusEl.textContent = "採集中";
+        statusEl.classList.remove("cleared");
+      }
+
+      const goldMet = state.gold >= target.cost;
+      const goldChip = `<div class="goal-chip ${goldMet ? "met" : ""}">🪙${state.gold}/${target.cost}</div>`;
+      const matChips = window.App.MATERIAL_KEYS.map((key) => {
+        const icon = window.App.getResourceIcon(key);
+        const cur = state.materials[key] || 0;
+        const req = target.requirements[key];
+        return `<div class="goal-chip ${cur >= req ? "met" : ""}">${icon}${cur}/${req}</div>`;
+      }).join("");
+
+      reqGrid.innerHTML = goldChip + matChips;
+    }
+
+    renderSessionLoot() {
+      const container = document.getElementById("session-loot-list");
+      const parts = [];
+      if (this.sessionLoot.gold > 0) parts.push(`🪙+${this.sessionLoot.gold}G`);
+      window.App.MATERIAL_KEYS.forEach((key) => {
+        if (this.sessionLoot[key] > 0) {
+          parts.push(`${window.App.getResourceIcon(key)}+${this.sessionLoot[key]}`);
+        }
+      });
+      container.innerHTML =
+        parts.length > 0
+          ? parts.map((p) => `<span class="loot-badge">${p}</span>`).join("")
+          : `<span class="loot-title">4個以上でスペシャル生成！</span>`;
+    }
+
+    showResultModal(isStageCleared) {
+      const state = window.App.gameState;
+      const titleEl = document.getElementById("result-title");
+      const subEl = document.getElementById("result-sub");
+      const summaryEl = document.getElementById("result-summary");
+      const target = window.App.getTargetDoll();
+
+      if (isStageCleared && target) {
+        titleEl.textContent = `✨ 目標達成！「${target.name}」`;
+        subEl.textContent = "必要な資金と素材がすべて揃いました！工房で製作できます。";
+      } else {
+        titleEl.textContent = "採集終了";
+        subEl.textContent = target
+          ? `「${target.name}」の必要数まであと少しです`
+          : "今回のパズルで獲得した資源";
+      }
+
+      summaryEl.innerHTML = state.config.resources
+        .map((res) => {
+          const val = this.sessionLoot[res.id] || 0;
+          return `<div>${res.icon} ${res.name}: <strong>+${val}${res.unit}</strong></div>`;
+        })
+        .join("");
+
+      this.resultModal.classList.remove("hidden");
+    }
+  }
+
+  let engineInstance = null;
+
+  window.setupPuzzleControls = function () {
+    if (!engineInstance) {
+      engineInstance = new FloweroidPuzzleGame();
+    }
+  };
+
+  window.startNewPuzzle = function () {
+    if (!engineInstance) {
+      engineInstance = new FloweroidPuzzleGame();
+    }
+    engineInstance.startNewStage();
+  };
+})();
