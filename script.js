@@ -482,7 +482,7 @@ function renderWorkshopSingle() {
     .join("");
 
   const actionsHtml = isCrafted
-    ? `<div class="crafted-label">❀ 製作完了（秘密の花園に展示中）</div>`
+    ? `<button class="crafted-label crafted-btn" id="btn-single-garden">❀ 製作完了（秘密の花園に展示中）→</button>`
     : `
       <div class="blueprint-actions">
         <button class="card-btn target-btn" id="btn-single-target">
@@ -540,6 +540,10 @@ function renderWorkshopSingle() {
     updateHomeTargetDisplay();
     saveGameData();
     switchScreen("screen-puzzle");
+  });
+
+  sheet.querySelector("#btn-single-garden")?.addEventListener("click", () => {
+    switchScreen("screen-garden");
   });
 
   sheet.querySelector("#btn-single-craft")?.addEventListener("click", () => {

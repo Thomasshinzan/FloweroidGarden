@@ -408,3 +408,6 @@
   font-weight: bold;
   cursor: pointer;
 }
+
+.crafted-btn{cursor:pointer;font:inherit}
+.crafted-btn:active{filter:brightness(1.2)}
