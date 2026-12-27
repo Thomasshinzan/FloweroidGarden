@@ -249,6 +249,19 @@
     document.getElementById("garden-detail-modal").classList.remove("hidden");
   }
 
+  // 指定した季節の離宮を開く（工房の製作完了ボタンから遷移する時に使う）
+  function focusGardenSeason(season) {
+    if (!SEASON_THEMES[season]) return;
+    selectedGardenSeason = season;
+    const tabsContainer = document.getElementById("garden-season-tabs");
+    if (tabsContainer) {
+      tabsContainer.querySelectorAll(".season-tab").forEach((t) => {
+        t.classList.toggle("active", t.dataset.season === season);
+      });
+    }
+  }
+
   window.setupGardenControls = setupGardenControls;
   window.renderGardenGrid = renderGardenGrid;
+  window.focusGardenSeason = focusGardenSeason;
 })();
