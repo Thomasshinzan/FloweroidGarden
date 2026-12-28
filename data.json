@@ -18,7 +18,7 @@
   "puzzleConfig": {
     "rows": 7,
     "cols": 7,
-    "maxMoves": 20,
+    "maxMoves": 12,
     "goldPerTile": 8,
     "specialSpawnBonus": 50,
     "specialClearBonus": 30
