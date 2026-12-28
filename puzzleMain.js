@@ -489,6 +489,7 @@
           this.collectAndRemoveTile(r, c);
         }
 
+        let spawnBonusTotal = 0;
         for (const plan of spawnPlans) {
           const tile = this.grid[plan.r]?.[plan.c];
           if (tile) {
@@ -496,7 +497,13 @@
             const bonus = window.App.gameState.config?.puzzleConfig?.specialSpawnBonus || 50;
             window.App.gameState.gold += bonus;
             this.sessionLoot.gold += bonus;
+            spawnBonusTotal += bonus;
           }
+        }
+        if (spawnBonusTotal > 0) {
+          if (typeof window.renderStatus === "function") window.renderStatus();
+          this.renderGoalPanel();
+          this.renderSessionLoot();
         }
 
         this.lastSwappedCells = [];
@@ -769,6 +776,7 @@
         })
         .join("");
 
+      if (typeof window.renderStatus === "function") window.renderStatus();
       this.resultModal.classList.remove("hidden");
     }
   }
