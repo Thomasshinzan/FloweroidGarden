@@ -11,6 +11,19 @@ window.PuzzleDefs = {
   }
 };
 
+window.BOARD_DEFS = [
+  { mats:["frame","skin","parts"], gimmick:"穴", desc:"四隅が欠けた盤面", map:["##....##","#......#","........","........","........","........","#......#","##....##"] },
+  { mats:["frame","skin","accessory"], gimmick:"木箱", desc:"隣で消すと壊れる木箱", map:["........","..C..C..","........","...CC...","...CC...","........","..C..C..","........"] },
+  { mats:["frame","skin","dress"], gimmick:"凍結", desc:"凍ったタイルは動かせない", map:["........",".F....F.","........","...FF...","...FF...","........",".F....F.","........"] },
+  { mats:["frame","parts","accessory"], gimmick:"仕切り", desc:"縦の仕切りで左右が分かれる", map:["........","........","........","........","........","........","........","........"], vWalls:["1,3","2,3","3,3","4,3","5,3","6,3"] },
+  { mats:["frame","parts","dress"], gimmick:"床", desc:"床の上下では入れ替え・落下なし", map:["........","........","........","........","........","........","........","........"], hWalls:["3,1","3,2","3,3","3,4","3,5","3,6"] },
+  { mats:["frame","accessory","dress"], gimmick:"反転", desc:"反転タイルは毎手素材⇄葉に変わる", map:["........","..X..X..","........",".X....X.",".X....X.","........","..X..X..","........"] },
+  { mats:["skin","parts","accessory"], gimmick:"ワープ", desc:"左右の端がつながって揃う", map:["#......#","........","........","........","........","........","........","#......#"], wrap:true },
+  { mats:["skin","parts","dress"], gimmick:"穴", desc:"中央に大きな穴", map:["........","........","..####..","..####..","..####..","..####..","........","........"] },
+  { mats:["skin","accessory","dress"], gimmick:"木箱（硬）", desc:"2回当てないと壊れない木箱", map:["........","........","..D..D..","........","........","..D..D..","........","........"] },
+  { mats:["parts","accessory","dress"], gimmick:"床", desc:"階段状の床", map:["........","........","........","........","........","........","........","........"], hWalls:["1,0","1,1","3,3","3,4","5,6","5,7"] },
+];
+
 class FloweroidPuzzleBoard {
   constructor() {
     this.rows = 8;
@@ -29,6 +42,7 @@ class FloweroidPuzzleBoard {
     this.nextUid = 1;
 
     this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
+    this.holes = new Set(); this.vWalls = new Set(); this.hWalls = new Set(); this.wrap = false; this.boardIndex = 0;
 
     this.boardContainer = document.getElementById("puzzle-board-container");
     this.gridBg = document.getElementById("grid-bg");
@@ -147,42 +161,52 @@ class FloweroidPuzzleBoard {
     const vertSet = new Set();
     const allSet = new Set();
 
+    const matchable = (t) => t && t.type !== "crate";
     for (let r = 0; r < this.rows; r++) {
-      let run = [{ r, c: 0 }];
-      for (let c = 1; c <= this.cols; c++) {
+      if (this.wrap) {
+        // 左右端がつながる円環ラン
+        for (let start = 0; start < this.cols; start++) {
+          const t0 = this.grid[r][start];
+          if (!matchable(t0)) continue;
+          const prevT = this.grid[r][(start + this.cols - 1) % this.cols];
+          if (matchable(prevT) && prevT.type === t0.type) continue; // ランの先頭のみ
+          const run = [{ r, c: start }];
+          for (let i = 1; i < this.cols; i++) {
+            const c = (start + i) % this.cols;
+            const t = this.grid[r][c];
+            if (matchable(t) && t.type === t0.type) run.push({ r, c }); else break;
+          }
+          if (run.length >= this.minMatchLength) run.forEach((p) => { horizSet.add(`${p.r},${p.c}`); allSet.add(`${p.r},${p.c}`); });
+        }
+        continue;
+      }
+      let run = [];
+      for (let c = 0; c <= this.cols; c++) {
         const curr = c < this.cols ? this.grid[r][c] : null;
-        const prev = this.grid[r][c - 1];
-        if (curr && prev && curr.type === prev.type) {
+        const wallBreak = c > 0 && c < this.cols && this.vWalls.has(`${r},${c - 1}`);
+        if (!wallBreak && matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
           run.push({ r, c });
         } else {
           if (run.length >= this.minMatchLength) {
-            run.forEach((p) => {
-              const k = `${p.r},${p.c}`;
-              horizSet.add(k);
-              allSet.add(k);
-            });
+            run.forEach((p) => { horizSet.add(`${p.r},${p.c}`); allSet.add(`${p.r},${p.c}`); });
           }
-          if (curr) run = [{ r, c }];
+          run = matchable(curr) ? [{ r, c }] : [];
         }
       }
     }
 
     for (let c = 0; c < this.cols; c++) {
-      let run = [{ r: 0, c }];
-      for (let r = 1; r <= this.rows; r++) {
+      let run = [];
+      for (let r = 0; r <= this.rows; r++) {
         const curr = r < this.rows ? this.grid[r][c] : null;
-        const prev = this.grid[r - 1][c];
-        if (curr && prev && curr.type === prev.type) {
+        const wallBreak = r > 0 && r < this.rows && this.hWalls.has(`${r - 1},${c}`);
+        if (!wallBreak && matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
           run.push({ r, c });
         } else {
           if (run.length >= this.minMatchLength) {
-            run.forEach((p) => {
-              const k = `${p.r},${p.c}`;
-              vertSet.add(k);
-              allSet.add(k);
-            });
+            run.forEach((p) => { vertSet.add(`${p.r},${p.c}`); allSet.add(`${p.r},${p.c}`); });
           }
-          if (curr) run = [{ r, c }];
+          run = matchable(curr) ? [{ r, c }] : [];
         }
       }
     }
@@ -322,36 +346,61 @@ class FloweroidPuzzleBoard {
 
   async applyGravityAndRefill() {
     const newTiles = [];
-
     for (let c = 0; c < this.cols; c++) {
-      let writeRow = this.rows - 1;
-      for (let r = this.rows - 1; r >= 0; r--) {
-        if (this.grid[r][c] !== null) {
-          if (writeRow !== r) {
-            const tile = this.grid[r][c];
-            this.grid[writeRow][c] = tile;
-            this.grid[r][c] = null;
-            this.updateTilePosition(tile, writeRow, c, true);
-          }
-          writeRow--;
+      // 穴・木箱・床で区切られたセグメントごとに落下＋補充
+      const segments = [];
+      let start = null;
+      for (let r = 0; r < this.rows; r++) {
+        const barrier = this.holes.has(`${r},${c}`) || this.grid[r][c]?.type === "crate";
+        if (barrier) {
+          if (start !== null) { segments.push([start, r - 1]); start = null; }
+          continue;
+        }
+        if (start === null) start = r;
+        if (this.hWalls.has(`${r},${c}`) && r < this.rows - 1) {
+          segments.push([start, r]); start = null;
         }
       }
+      if (start !== null) segments.push([start, this.rows - 1]);
 
-      for (let r = writeRow; r >= 0; r--) {
-        const type = this.getRandomTileType();
-        const spawnRow = -(writeRow - r + 1) - 0.3;
-        const tile = this.createTileObject(type, r, c, spawnRow);
-        this.grid[r][c] = tile;
-        newTiles.push({ tile, r, c });
+      for (const [segTop, segBottom] of segments) {
+        let writeRow = segBottom;
+        for (let rr = segBottom; rr >= segTop; rr--) {
+          if (this.grid[rr][c] !== null) {
+            if (writeRow !== rr) {
+              const tile = this.grid[rr][c];
+              this.grid[writeRow][c] = tile;
+              this.grid[rr][c] = null;
+              this.updateTilePosition(tile, writeRow, c, true);
+            }
+            writeRow--;
+          }
+        }
+        for (let rr = writeRow; rr >= segTop; rr--) {
+          const type = this.getRandomTileType();
+          const spawnRow = segTop - (writeRow - rr + 1) - 0.3;
+          const tile = this.createTileObject(type, rr, c, spawnRow);
+          this.grid[rr][c] = tile;
+          newTiles.push({ tile, r: rr, c });
+        }
       }
     }
-
     if (newTiles.length > 0) {
       await this.sleep(25);
       newTiles.forEach((item) => this.updateTilePosition(item.tile, item.r, item.c, true));
     }
-
     await this.sleep(this.timings.fall);
+  }
+
+  canSwap(a, b) {
+    const tA = this.grid[a.r]?.[a.c];
+    const tB = this.grid[b.r]?.[b.c];
+    if (!tA || !tB) return false;
+    if (tA.type === "crate" || tB.type === "crate") return false;
+    if (tA.frozen || tB.frozen) return false;
+    if (a.r === b.r && this.vWalls.has(`${a.r},${Math.min(a.c, b.c)}`)) return false;
+    if (a.c === b.c && this.hWalls.has(`${Math.min(a.r, b.r)},${a.c}`)) return false;
+    return true;
   }
 
   findValidMove() {
@@ -360,8 +409,8 @@ class FloweroidPuzzleBoard {
         const curr = this.grid[r][c];
         if (!curr) continue;
         if (curr.specialId) return [{ r, c }];
-        if (c + 1 < this.cols && this.wouldMatchAfterSwap({ r, c }, { r, c: c + 1 })) return [{ r, c }];
-        if (r + 1 < this.rows && this.wouldMatchAfterSwap({ r, c }, { r: r + 1, c })) return [{ r, c }];
+        if (c + 1 < this.cols && this.canSwap({ r, c }, { r, c: c + 1 }) && this.wouldMatchAfterSwap({ r, c }, { r, c: c + 1 })) return [{ r, c }];
+        if (r + 1 < this.rows && this.canSwap({ r, c }, { r: r + 1, c }) && this.wouldMatchAfterSwap({ r, c }, { r: r + 1, c })) return [{ r, c }];
       }
     }
     return null;

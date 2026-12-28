@@ -9,7 +9,14 @@
       this.bindEvents();
     }
 
-    startNewStage() {
+    startNewStage(boardIndex = this.boardIndex || 0) {
+      this.boardIndex = boardIndex;
+      const def = window.BOARD_DEFS[boardIndex] || window.BOARD_DEFS[0];
+      this.boardDef = def;
+      this.holes = new Set();
+      this.vWalls = new Set(def.vWalls || []);
+      this.hWalls = new Set(def.hWalls || []);
+      this.wrap = Boolean(def.wrap);
       const cfg = window.App.gameState.config?.puzzleConfig || {};
       this.moves = cfg.maxMoves || 25;
       this.combo = 0;
@@ -19,9 +26,7 @@
       this.lastSwappedCells = [];
       this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
 
-      const allMats = ["frame", "skin", "parts", "accessory", "dress"];
-      const shuffled = [...allMats].sort(() => Math.random() - 0.5);
-      this.stageMaterials = shuffled.slice(0, 3);
+      this.stageMaterials = [...def.mats];
       window.PuzzleDefs.TILE_TYPES = [...this.stageMaterials, "leaf"];
 
       this.resultModal.classList.add("hidden");
@@ -31,24 +36,59 @@
       this.grid = Array.from({ length: this.rows }, () => Array(this.cols).fill(null));
       for (let r = 0; r < this.rows; r++) {
         for (let c = 0; c < this.cols; c++) {
+          const cell = def.map[r][c];
+          if (cell === "#") { this.holes.add(`${r},${c}`); continue; }
+          if (cell === "C" || cell === "D") {
+            const crate = this.createTileObject("crate", r, c, r);
+            crate.hp = cell === "D" ? 2 : 1;
+            crate.el.innerHTML = `<span>${cell === "D" ? "🧱" : "📦"}</span>`;
+            crate.el.classList.add("crate-tile");
+            this.grid[r][c] = crate;
+            continue;
+          }
           const forbidden = new Set();
-          if (c >= 2 && this.grid[r][c - 1]?.type === this.grid[r][c - 2]?.type) {
-            forbidden.add(this.grid[r][c - 1].type);
-          }
-          if (r >= 2 && this.grid[r - 1][c]?.type === this.grid[r - 2][c]?.type) {
-            forbidden.add(this.grid[r - 1][c].type);
-          }
+          if (c >= 2 && this.grid[r][c - 1]?.type && this.grid[r][c - 1].type === this.grid[r][c - 2]?.type) forbidden.add(this.grid[r][c - 1].type);
+          if (r >= 2 && this.grid[r - 1][c]?.type && this.grid[r - 1][c].type === this.grid[r - 2][c]?.type) forbidden.add(this.grid[r - 1][c].type);
           const type = this.getRandomTileType(forbidden);
-          this.grid[r][c] = this.createTileObject(type, r, c, r);
+          const tile = this.createTileObject(type, r, c, r);
+          if (cell === "F") { tile.frozen = true; tile.el.classList.add("frozen-tile"); }
+          if (cell === "X") { tile.flip = true; tile.flipMat = type === "leaf" ? this.stageMaterials[0] : type; tile.el.classList.add("flip-tile"); }
+          this.grid[r][c] = tile;
         }
       }
+      this.renderBoardDecor();
 
       this.ensurePlayableBoard();
       this.updateHUD();
       this.renderGoalPanel();
       this.renderSessionLoot();
       const icons = this.stageMaterials.map((m) => window.App.getResourceIcon(m)).join(" ");
-      this.showCutin(`採集素材 ${icons} ＋ 🌿`, "#a7f3d0");
+      this.showCutin(`${icons} ＋ 🌿【${def.gimmick}】`, "#a7f3d0");
+    }
+
+    renderBoardDecor() {
+      const cells = this.gridBg.children;
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const el = cells[r * this.cols + c];
+          if (!el) continue;
+          el.classList.toggle("hole-cell", this.holes.has(`${r},${c}`));
+          el.classList.toggle("wall-right", this.vWalls.has(`${r},${c}`));
+          el.classList.toggle("wall-bottom", this.hWalls.has(`${r},${c}`));
+        }
+      }
+    }
+
+    flipAllTiles() {
+      for (let r = 0; r < this.rows; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const t = this.grid[r][c];
+          if (!t?.flip || t.specialId) continue;
+          t.type = t.type === "leaf" ? t.flipMat : "leaf";
+          t.el.dataset.type = t.type;
+          t.el.innerHTML = `<span>${window.App.getResourceIcon(t.type)}</span>`;
+        }
+      }
     }
 
     bindEvents() {
@@ -94,7 +134,7 @@
 
     async handleCellTap(cell) {
       const tapped = this.grid[cell.r]?.[cell.c];
-      if (!tapped) return;
+      if (!tapped || tapped.type === "crate" || tapped.frozen) return;
       const specDefs = window.PuzzleDefs.SPECIAL_DEFS;
 
       if (this.selectedCell) {
@@ -141,6 +181,7 @@
     }
 
     async attemptSwap(posA, posB) {
+      if (!this.canSwap(posA, posB)) return;
       this.isBusy = true;
 
       const beforeA = this.grid[posA.r][posA.c];
@@ -491,10 +532,12 @@
 
         await this.sleep(this.timings.matchPop);
 
+        let removedCount = 0;
         for (const k of destroySet) {
           const [r, c] = k.split(",").map(Number);
-          this.collectAndRemoveTile(r, c);
+          if (this.collectAndRemoveTile(r, c)) removedCount++;
         }
+        if (removedCount === 0 && spawnPlans.length === 0) break;
 
         let spawnBonusTotal = 0;
         for (const plan of spawnPlans) {
@@ -521,7 +564,13 @@
 
     collectAndRemoveTile(r, c) {
       const tile = this.grid[r]?.[c];
-      if (!tile) return;
+      if (!tile || tile.type === "crate") return false;
+      if (tile.frozen) {
+        tile.frozen = false;
+        tile.el.classList.remove("frozen-tile");
+        tile.el.classList.remove("matched");
+        return false;
+      }
 
       const state = window.App.gameState;
       const cfg = state.config?.puzzleConfig || {};
@@ -537,10 +586,25 @@
 
       tile.el.remove();
       this.grid[r][c] = null;
+      for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
+        const ct = this.grid[r + dr]?.[c + dc];
+        if (ct?.type === "crate") {
+          ct.hp -= 1;
+          if (ct.hp <= 0) {
+            ct.el.remove();
+            this.grid[r + dr][c + dc] = null;
+            state.gold += 100;
+            this.sessionLoot.gold += 100;
+          } else {
+            ct.el.innerHTML = `<span>📦</span>`;
+          }
+        }
+      }
 
       if (typeof window.renderStatus === "function") window.renderStatus();
       this.renderGoalPanel();
       this.renderSessionLoot();
+      return true;
     }
 
     async ensurePlayableBoard() {
@@ -550,7 +614,10 @@
 
       const coords = [];
       for (let r = 0; r < this.rows; r++) {
-        for (let c = 0; c < this.cols; c++) coords.push({ r, c });
+        for (let c = 0; c < this.cols; c++) {
+          const t = this.grid[r][c];
+          if (t && t.type !== "crate" && !t.frozen) coords.push({ r, c });
+        }
       }
       const tiles = coords.map((p) => this.grid[p.r][p.c]);
 
@@ -582,6 +649,7 @@
         return;
       }
 
+      this.flipAllTiles();
       await this.ensurePlayableBoard();
     }
 
@@ -811,10 +879,10 @@
     }
   };
 
-  window.startNewPuzzle = function () {
+  window.startNewPuzzle = function (boardIndex = 0) {
     if (!engineInstance) {
       engineInstance = new FloweroidPuzzleGame();
     }
-    engineInstance.startNewStage();
+    engineInstance.startNewStage(boardIndex);
   };
 })();

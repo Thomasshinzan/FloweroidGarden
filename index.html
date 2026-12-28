@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Floweroid Garden</title>
-  <link rel="stylesheet" href="style.css?v=11" />
-  <link rel="stylesheet" href="workshop.css?v=11" />
-  <link rel="stylesheet" href="garden.css?v=11" />
-  <link rel="stylesheet" href="puzzle.css?v=11" />
+  <link rel="stylesheet" href="style.css?v=12" />
+  <link rel="stylesheet" href="workshop.css?v=12" />
+  <link rel="stylesheet" href="garden.css?v=12" />
+  <link rel="stylesheet" href="puzzle.css?v=12" />
 </head>
 <body>
   <div id="app">
@@ -212,9 +212,20 @@
       </section>
 
       <!-- 4. パズル画面 -->
+
+      <!-- 盤面選択画面 -->
+      <section id="screen-board-select" class="screen">
+        <div class="screen-top-bar">
+          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <h2 class="screen-heading">🧩 採集する盤面</h2>
+          <span class="badge-pill">10面</span>
+        </div>
+        <div id="board-select-grid" class="board-select-grid"></div>
+      </section>
+
       <section id="screen-puzzle" class="screen">
         <div class="puzzle-top-bar">
-          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <button class="mini-back-btn" data-target="screen-board-select">◀ 盤面</button>
           <div class="moves-badge">
             <span class="moves-label">MOVES</span>
             <span id="puzzle-moves" class="moves-value">25</span>
@@ -242,6 +253,7 @@
               <div id="result-summary" class="result-summary"></div>
               <div class="result-actions">
                 <button id="btn-retry-puzzle" class="action-btn secondary">もう一度</button>
+                <button id="btn-result-boards" class="action-btn secondary">盤面選択</button>
                 <button id="btn-result-workshop" class="action-btn primary">工房へ行く</button>
               </div>
             </div>
@@ -256,9 +268,9 @@
     </main>
   </div>
 
-  <script src="script.js?v=11"></script>
-  <script src="garden.js?v=11"></script>
-  <script src="puzzleBoard.js?v=11"></script>
-  <script src="puzzleMain.js?v=11"></script>
+  <script src="script.js?v=12"></script>
+  <script src="garden.js?v=12"></script>
+  <script src="puzzleBoard.js?v=12"></script>
+  <script src="puzzleMain.js?v=12"></script>
 </body>
 </html>

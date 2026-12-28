@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=11"),
-      fetch("./flowers.json?v=11")
+      fetch("./data.json?v=12"),
+      fetch("./flowers.json?v=12")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -250,7 +250,11 @@ function setupNavigation() {
   });
 
   document.getElementById("btn-home-puzzle").addEventListener("click", () => {
-    switchScreen("screen-puzzle");
+    switchScreen("screen-board-select");
+  });
+
+  document.getElementById("btn-result-boards").addEventListener("click", () => {
+    switchScreen("screen-board-select");
   });
 
   document.getElementById("btn-result-workshop").addEventListener("click", () => {
@@ -270,8 +274,10 @@ function switchScreen(screenId) {
     updateAcquireButtonsState();
   } else if (screenId === "screen-garden" && typeof window.renderGardenGrid === "function") {
     window.renderGardenGrid();
+  } else if (screenId === "screen-board-select") {
+    renderBoardSelect();
   } else if (screenId === "screen-puzzle" && typeof window.startNewPuzzle === "function") {
-    window.startNewPuzzle();
+    window.startNewPuzzle(window.selectedBoardIndex || 0);
   } else if (screenId === "screen-home") {
     updateHomeTargetDisplay();
   }
@@ -584,3 +590,33 @@ function craftDoll(dollId) {
 }
 
 document.addEventListener("DOMContentLoaded", initGame);
+
+function renderBoardSelect() {
+  const grid = document.getElementById("board-select-grid");
+  if (!grid || !window.BOARD_DEFS) return;
+  grid.innerHTML = "";
+  window.BOARD_DEFS.forEach((def, idx) => {
+    const icons = def.mats.map((m) => window.App.getResourceIcon(m)).join(" ");
+    let mini = "";
+    def.map.forEach((row, r) => {
+      [...row].forEach((ch, c) => {
+        let cls = "mini-cell";
+        if (ch === "#") cls += " mini-hole";
+        else if (ch === "C" || ch === "D") cls += " mini-crate";
+        else if (ch === "F") cls += " mini-frozen";
+        else if (ch === "X") cls += " mini-flip";
+        if ((def.vWalls || []).includes(`${r},${c}`)) cls += " mini-wall-r";
+        if ((def.hWalls || []).includes(`${r},${c}`)) cls += " mini-wall-b";
+        mini += `<span class="${cls}"></span>`;
+      });
+    });
+    const card = document.createElement("button");
+    card.className = "board-card";
+    card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div>`;
+    card.addEventListener("click", () => {
+      window.selectedBoardIndex = idx;
+      switchScreen("screen-puzzle");
+    });
+    grid.appendChild(card);
+  });
+}
