@@ -22,7 +22,7 @@ window.App = {
   },
   getResourceIcon(typeId) {
     const res = window.App.gameState.config.resources.find((r) => r.id === typeId);
-    return res ? res.icon : "?";
+    return res ? res.icon : (typeId === "leaf" ? "🌿" : "?");
   },
   getResourceName(typeId) {
     const res = window.App.gameState.config.resources.find((r) => r.id === typeId);
@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=5"),
-      fetch("./flowers.json?v=5")
+      fetch("./data.json?v=8"),
+      fetch("./flowers.json?v=8")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");

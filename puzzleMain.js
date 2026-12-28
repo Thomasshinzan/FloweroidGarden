@@ -19,6 +19,11 @@
       this.lastSwappedCells = [];
       this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
 
+      const allMats = ["frame", "skin", "parts", "accessory", "dress"];
+      const shuffled = [...allMats].sort(() => Math.random() - 0.5);
+      this.stageMaterials = shuffled.slice(0, 3);
+      window.PuzzleDefs.TILE_TYPES = [...this.stageMaterials, "leaf"];
+
       this.resultModal.classList.add("hidden");
       this.tileLayer.innerHTML = "";
       this.fxLayer.innerHTML = "";
@@ -42,6 +47,8 @@
       this.updateHUD();
       this.renderGoalPanel();
       this.renderSessionLoot();
+      const icons = this.stageMaterials.map((m) => window.App.getResourceIcon(m)).join(" ");
+      this.showCutin(`採集素材 ${icons} ＋ 🌿`, "#a7f3d0");
     }
 
     bindEvents() {
@@ -523,7 +530,7 @@
       if (tile.specialId) earned += cfg.specialClearBonus || 30;
       state.gold += earned;
       this.sessionLoot.gold += earned;
-      if (tile.type !== "gold") {
+      if (tile.type !== "gold" && tile.type !== "leaf") {
         state.materials[tile.type] = (state.materials[tile.type] || 0) + 1;
         this.sessionLoot[tile.type] = (this.sessionLoot[tile.type] || 0) + 1;
       }

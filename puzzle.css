@@ -359,3 +359,5 @@
   border: 1px solid var(--border-dim);
   color: var(--text-main);
 }
+
+.card-tile[data-type="leaf"] { background: linear-gradient(145deg, #3f6212, #1a2e05); border-color: #a3e635; }
