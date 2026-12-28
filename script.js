@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=13"),
-      fetch("./flowers.json?v=13")
+      fetch("./data.json?v=14"),
+      fetch("./flowers.json?v=14")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -545,7 +545,7 @@ function renderWorkshopSingle() {
     state.targetDollId = doll.id;
     updateHomeTargetDisplay();
     saveGameData();
-    switchScreen("screen-puzzle");
+    switchScreen("screen-board-select");
   });
 
   sheet.querySelector("#btn-single-garden")?.addEventListener("click", () => {
