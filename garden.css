@@ -367,3 +367,13 @@
   color: var(--text-main);
   line-height: 1.65;
 }
+
+.garden-bottom-dock{display:flex;justify-content:flex-end}
+.garden-home-btn{padding:10px 22px;font-size:1rem;font-weight:bold;border-radius:10px;cursor:pointer}
+.palace-fountain{cursor:pointer}
+.fountain-label{text-align:center;font-size:.75rem;font-weight:bold;color:#fde68a;text-shadow:0 1px 3px #000}
+.zukan-card{max-height:85vh;display:flex;flex-direction:column}
+.zukan-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;padding:4px}
+.zukan-cell{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:8px;font-size:.7rem;cursor:pointer}
+.zukan-cell.locked{opacity:.45;cursor:default}
+.zukan-icon{font-size:1.3rem}

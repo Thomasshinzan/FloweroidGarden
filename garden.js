@@ -36,6 +36,11 @@
       });
     }
 
+    document.getElementById("palace-fountain").addEventListener("click", openZukan);
+    document.getElementById("btn-close-zukan").addEventListener("click", () => {
+      document.getElementById("garden-zukan-modal").classList.add("hidden");
+    });
+
     document.getElementById("btn-close-garden-detail").addEventListener("click", () => {
       document.getElementById("garden-detail-modal").classList.add("hidden");
     });
@@ -164,22 +169,6 @@
       setTimeout(stepRoamingDolls, 300);
     }
 
-    // 下部在籍ドックの描画
-    const rosterEl = document.getElementById("garden-roster-strip");
-    rosterEl.innerHTML = "";
-    seasonDolls.forEach((doll) => {
-      const unlocked = state.unlockedDolls.includes(doll.id);
-      const chip = document.createElement("button");
-      chip.className = unlocked ? "roster-chip" : "roster-chip locked";
-      if (unlocked) {
-        chip.textContent = `${doll.icon} ${doll.name}`;
-        chip.addEventListener("click", () => openDollDetail(doll));
-      } else {
-        const hasRecipe = state.unlockedRecipes.includes(doll.id);
-        chip.textContent = hasRecipe ? `🔒 ${doll.name}` : "？ 未発見";
-      }
-      rosterEl.appendChild(chip);
-    });
   }
 
   function stepRoamingDolls() {
@@ -224,6 +213,31 @@
       bubble.remove();
       dollEl.classList.remove("paused");
     }, 3800);
+  }
+
+  function openZukan() {
+    const state = window.App.gameState;
+    document.getElementById("zukan-title").textContent =
+      `📖 ${selectedGardenSeason}のドール図鑑（${state.unlockedDolls.filter((id) => state.dolls.find((d) => d.id === id)?.season === selectedGardenSeason).length}/25）`;
+    const grid = document.getElementById("zukan-grid");
+    grid.innerHTML = "";
+    state.dolls.filter((d) => d.season === selectedGardenSeason).forEach((doll) => {
+      const unlocked = state.unlockedDolls.includes(doll.id);
+      const cell = document.createElement("button");
+      cell.className = unlocked ? "zukan-cell" : "zukan-cell locked";
+      if (unlocked) {
+        cell.innerHTML = `<span class="zukan-icon">${doll.icon}</span><span>${doll.name}</span>`;
+        cell.addEventListener("click", () => {
+          document.getElementById("garden-zukan-modal").classList.add("hidden");
+          openDollDetail(doll);
+        });
+      } else {
+        const hasRecipe = state.unlockedRecipes.includes(doll.id);
+        cell.innerHTML = `<span class="zukan-icon">${hasRecipe ? "🔒" : "？"}</span><span>${hasRecipe ? doll.name : "未発見"}</span>`;
+      }
+      grid.appendChild(cell);
+    });
+    document.getElementById("garden-zukan-modal").classList.remove("hidden");
   }
 
   function openDollDetail(doll) {

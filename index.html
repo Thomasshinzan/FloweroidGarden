@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Floweroid Garden</title>
-  <link rel="stylesheet" href="style.css?v=9" />
-  <link rel="stylesheet" href="workshop.css?v=9" />
-  <link rel="stylesheet" href="garden.css?v=9" />
-  <link rel="stylesheet" href="puzzle.css?v=9" />
+  <link rel="stylesheet" href="style.css?v=10" />
+  <link rel="stylesheet" href="workshop.css?v=10" />
+  <link rel="stylesheet" href="garden.css?v=10" />
+  <link rel="stylesheet" href="puzzle.css?v=10" />
 </head>
 <body>
   <div id="app">
@@ -130,7 +130,7 @@
       <!-- 3. 秘密の花園画面（カリフの宮廷庭園・回遊ビュー） -->
       <section id="screen-garden" class="screen">
         <div class="screen-top-bar">
-          <button class="mini-back-btn" data-target="screen-home">◀ 戻る</button>
+          <span class="mini-back-btn" style="visibility:hidden">◀</span>
           <h2 class="screen-heading">🕌 秘密の花園</h2>
           <span id="garden-badge-progress" class="badge-pill">展示 0/100</span>
         </div>
@@ -154,9 +154,9 @@
           <div id="palace-wing-title" class="palace-wing-title">✦ 春の薔薇回廊 ✦</div>
 
           <!-- 中央の月光の泉（噴水） -->
-          <div class="palace-fountain">
+          <div class="palace-fountain" id="palace-fountain" title="ドール図鑑">
             <div class="fountain-ripple"></div>
-            <div class="fountain-core">⛲</div>
+            <div class="fountain-core">⛲</div><div class="fountain-label">📖 図鑑</div>
           </div>
 
           <!-- ペルシャ絨毯の幾何学フロア -->
@@ -177,7 +177,18 @@
 
         <!-- 下部：季節内ドール一覧バー＆選択中ドール操作 -->
         <div class="garden-bottom-dock">
-          <div id="garden-roster-strip" class="garden-roster-strip"></div>
+          <button class="garden-home-btn" data-target="screen-home">🏠 ホーム</button>
+        </div>
+
+        <!-- ドール図鑑モーダル（噴水タップで開く） -->
+        <div id="garden-zukan-modal" class="overlay-modal hidden">
+          <div class="modal-card zukan-card">
+            <div class="modal-header-row">
+              <span id="zukan-title" class="badge-pill">📖 ドール図鑑</span>
+              <button id="btn-close-zukan" class="mini-back-btn">✕</button>
+            </div>
+            <div id="zukan-grid" class="zukan-grid"></div>
+          </div>
         </div>
 
         <!-- ドール鑑賞詳細モーダル -->
@@ -245,9 +256,9 @@
     </main>
   </div>
 
-  <script src="script.js?v=9"></script>
-  <script src="garden.js?v=9"></script>
-  <script src="puzzleBoard.js?v=9"></script>
-  <script src="puzzleMain.js?v=9"></script>
+  <script src="script.js?v=10"></script>
+  <script src="garden.js?v=10"></script>
+  <script src="puzzleBoard.js?v=10"></script>
+  <script src="puzzleMain.js?v=10"></script>
 </body>
 </html>

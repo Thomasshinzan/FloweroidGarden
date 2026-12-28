@@ -71,26 +71,26 @@
     "春": {
       "icon": "🌸",
       "baseCost": 1500,
-      "baseReq": 18,
-      "tierStep": 2
+      "baseReq": 27,
+      "tierStep": 3
     },
     "夏": {
       "icon": "🌻",
       "baseCost": 2400,
-      "baseReq": 24,
-      "tierStep": 2
+      "baseReq": 36,
+      "tierStep": 3
     },
     "秋": {
       "icon": "🍁",
       "baseCost": 3200,
-      "baseReq": 30,
-      "tierStep": 3
+      "baseReq": 45,
+      "tierStep": 4
     },
     "冬": {
       "icon": "❄️",
       "baseCost": 4000,
-      "baseReq": 36,
-      "tierStep": 3
+      "baseReq": 54,
+      "tierStep": 4
     }
   }
 }
