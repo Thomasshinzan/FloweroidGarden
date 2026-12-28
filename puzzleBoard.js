@@ -233,7 +233,7 @@ class FloweroidPuzzleBoard {
 
         for (const [dr, dc] of [[-1, 0], [1, 0], [0, -1], [0, 1]]) {
           const nr = curr.r + dr;
-          const nc = curr.c + dc;
+          const nc = this.wrap && dc !== 0 ? (curr.c + dc + this.cols) % this.cols : curr.c + dc;
           const nKey = `${nr},${nc}`;
           if (allSet.has(nKey) && !visited.has(nKey) && this.grid[nr][nc].type === type) {
             visited.add(nKey);

@@ -298,6 +298,7 @@
 
       await this.sleep(this.timings.matchPop);
 
+      this.crateHits = new Set();
       for (const k of destroySet) {
         const [r, c] = k.split(",").map(Number);
         this.collectAndRemoveTile(r, c);
@@ -452,6 +453,7 @@
 
       await this.sleep(this.timings.matchPop);
 
+      this.crateHits = new Set();
       for (const k of destroySet) {
         if (preserved.has(k)) continue;
         const [r, c] = k.split(",").map(Number);
@@ -533,6 +535,7 @@
         await this.sleep(this.timings.matchPop);
 
         let removedCount = 0;
+        this.crateHits = new Set();
         for (const k of destroySet) {
           const [r, c] = k.split(",").map(Number);
           if (this.collectAndRemoveTile(r, c)) removedCount++;
@@ -586,9 +589,12 @@
 
       tile.el.remove();
       this.grid[r][c] = null;
+      if (!this.crateHits) this.crateHits = new Set();
       for (const [dr, dc] of [[-1,0],[1,0],[0,-1],[0,1]]) {
         const ct = this.grid[r + dr]?.[c + dc];
-        if (ct?.type === "crate") {
+        const crateKey = `${r + dr},${c + dc}`;
+        if (ct?.type === "crate" && !this.crateHits.has(crateKey)) {
+          this.crateHits.add(crateKey);
           ct.hp -= 1;
           if (ct.hp <= 0) {
             ct.el.remove();
@@ -650,6 +656,17 @@
       }
 
       this.flipAllTiles();
+      const flipMatches = this.findAllMatches();
+      if (flipMatches.cells.length > 0) {
+        this.combo = 0;
+        await this.resolveCascadeLoop(flipMatches);
+        const targetAfterFlip = window.App.getTargetDoll();
+        if (targetAfterFlip && window.App.canCraftDoll(targetAfterFlip)) {
+          this.stageCleared = true;
+          this.showResultModal(true);
+          return;
+        }
+      }
       await this.ensurePlayableBoard();
     }
 
