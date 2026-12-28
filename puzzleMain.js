@@ -710,26 +710,38 @@
       const reqGrid = document.getElementById("goal-requirements");
 
       const target = window.App.getTargetDoll();
+      const stageMats = this.stageMaterials || [];
       if (!target) {
         panel.classList.remove("goal-cleared");
         titleEl.textContent = "🎯 フリー採集モード";
         statusEl.textContent = "自由採集";
-        statusEl.classList.remove("cleared");
-        reqGrid.innerHTML = "";
+        statusEl.classList.remove("cleared", "blocked");
+        reqGrid.innerHTML = stageMats
+          .map((key) => `<div class="goal-chip met">${window.App.getResourceIcon(key)}採集可</div>`)
+          .join("") + `<div class="goal-chip">🌿資金のみ</div>`;
         return;
       }
 
       const isMetAll = window.App.canCraftDoll(target);
       titleEl.textContent = `🎯 目標：${target.icon} ${target.name}`;
 
+      const missingOutsideStage = window.App.MATERIAL_KEYS.some(
+        (key) => !stageMats.includes(key) && (state.materials[key] || 0) < target.requirements[key]
+      );
       if (isMetAll) {
         panel.classList.add("goal-cleared");
         statusEl.textContent = "条件達成！";
         statusEl.classList.add("cleared");
+        statusEl.classList.remove("blocked");
+      } else if (missingOutsideStage) {
+        panel.classList.remove("goal-cleared");
+        statusEl.textContent = "不足素材はこの面に無い";
+        statusEl.classList.remove("cleared");
+        statusEl.classList.add("blocked");
       } else {
         panel.classList.remove("goal-cleared");
         statusEl.textContent = "採集中";
-        statusEl.classList.remove("cleared");
+        statusEl.classList.remove("cleared", "blocked");
       }
 
       const goldMet = state.gold >= target.cost;
@@ -738,7 +750,10 @@
         const icon = window.App.getResourceIcon(key);
         const cur = state.materials[key] || 0;
         const req = target.requirements[key];
-        return `<div class="goal-chip ${cur >= req ? "met" : ""}">${icon}${cur}/${req}</div>`;
+        const inStage = stageMats.includes(key);
+        const cls = cur >= req ? "met" : inStage ? "" : "not-in-stage";
+        const suffix = !inStage && cur < req ? "・無" : "";
+        return `<div class="goal-chip ${cls}">${icon}${cur}/${req}${suffix}</div>`;
       }).join("");
 
       reqGrid.innerHTML = goldChip + matChips;

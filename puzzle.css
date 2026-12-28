@@ -97,6 +97,16 @@
   font-weight: bold;
 }
 
+.goal-chip.not-in-stage {
+  opacity: 0.45;
+  border-style: dashed;
+}
+
+.goal-status.blocked {
+  background-color: #6e5a2c;
+  color: #ffffff;
+}
+
 /* --- 8x8 パズル盤面コンテナ --- */
 .board-wrapper {
   position: relative;
