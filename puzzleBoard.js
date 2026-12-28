@@ -345,6 +345,18 @@ class FloweroidPuzzleBoard {
   }
 
   async applyGravityAndRefill() {
+    // 自己修復: 同じタイルが2マスを占める／表示が消えたタイルを直す
+    const seen = new Set();
+    for (let r = 0; r < this.rows; r++) {
+      for (let c = 0; c < this.cols; c++) {
+        const t = this.grid[r][c];
+        if (!t) continue;
+        if (seen.has(t)) { this.grid[r][c] = null; continue; }
+        seen.add(t);
+        if (!t.el.isConnected) this.tileLayer.appendChild(t.el);
+        this.updateTilePosition(t, r, c, false);
+      }
+    }
     const newTiles = [];
     for (let c = 0; c < this.cols; c++) {
       // 穴・木箱・床で区切られたセグメントごとに落下＋補充

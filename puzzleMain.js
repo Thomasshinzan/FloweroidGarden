@@ -667,6 +667,19 @@
           return;
         }
       }
+      // 空きマス・表示消失タイルがあれば補充してから次へ
+      let needsRepair = false;
+      for (let r = 0; r < this.rows && !needsRepair; r++) {
+        for (let c = 0; c < this.cols; c++) {
+          const t = this.grid[r][c];
+          if (!this.holes.has(`${r},${c}`) && (!t || !t.el.isConnected)) { needsRepair = true; break; }
+        }
+      }
+      if (needsRepair) {
+        await this.applyGravityAndRefill();
+        const repairMatches = this.findAllMatches();
+        if (repairMatches.cells.length > 0) await this.resolveCascadeLoop(repairMatches);
+      }
       await this.ensurePlayableBoard();
     }
 
