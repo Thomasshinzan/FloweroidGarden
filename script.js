@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=3"),
-      fetch("./flowers.json?v=3")
+      fetch("./data.json?v=4"),
+      fetch("./flowers.json?v=4")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");

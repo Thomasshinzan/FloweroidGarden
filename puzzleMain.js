@@ -493,6 +493,9 @@
           const tile = this.grid[plan.r]?.[plan.c];
           if (tile) {
             this.upgradeTileToSpecial(tile, plan.specialId);
+            const bonus = window.App.gameState.config?.puzzleConfig?.specialSpawnBonus || 50;
+            window.App.gameState.gold += bonus;
+            this.sessionLoot.gold += bonus;
           }
         }
 
@@ -507,12 +510,13 @@
       if (!tile) return;
 
       const state = window.App.gameState;
-      const goldRate = state.config?.puzzleConfig?.goldPerTile || 50;
-
-      if (tile.type === "gold") {
-        state.gold += goldRate;
-        this.sessionLoot.gold += goldRate;
-      } else {
+      const cfg = state.config?.puzzleConfig || {};
+      const comboMul = 1 + Math.max(0, this.combo - 1) * 0.5;
+      let earned = Math.round((cfg.goldPerTile || 8) * comboMul);
+      if (tile.specialId) earned += cfg.specialClearBonus || 30;
+      state.gold += earned;
+      this.sessionLoot.gold += earned;
+      if (tile.type !== "gold") {
         state.materials[tile.type] = (state.materials[tile.type] || 0) + 1;
         this.sessionLoot[tile.type] = (this.sessionLoot[tile.type] || 0) + 1;
       }

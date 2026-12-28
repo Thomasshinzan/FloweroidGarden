@@ -2,7 +2,7 @@
  * パズル盤面ロジック・マッチ検出・スペシャル計算 (puzzleBoard.js)
  */
 window.PuzzleDefs = {
-  TILE_TYPES: ["gold", "frame", "skin", "parts", "accessory", "dress"],
+  TILE_TYPES: ["frame", "skin", "parts", "accessory", "dress"],
   SPECIAL_DEFS: {
     line_4: { id: "line_4", rank: "J", icon: "💥", name: "ボム", tapActivatable: true, color: "#38bdf8" },
     line_5: { id: "line_5", rank: "Q", icon: "↕", name: "縦アロー", tapActivatable: true, color: "#fbbf24" },

@@ -19,20 +19,78 @@
     "rows": 7,
     "cols": 7,
     "maxMoves": 20,
-    "goldPerTile": 50
+    "goldPerTile": 8,
+    "specialSpawnBonus": 50,
+    "specialClearBonus": 30
   },
   "resources": [
-    { "id": "gold", "name": "資金", "icon": "🪙", "unit": "G", "color": "#d4a017" },
-    { "id": "frame", "name": "フレーム", "icon": "⚙️", "unit": "個", "color": "#607d8b" },
-    { "id": "skin", "name": "スキン", "icon": "✨", "unit": "個", "color": "#d88c9a" },
-    { "id": "parts", "name": "パーツ", "icon": "🔩", "unit": "個", "color": "#8d6e63" },
-    { "id": "accessory", "name": "アクセサリー", "icon": "🎀", "unit": "個", "color": "#9c6ade" },
-    { "id": "dress", "name": "ドレス", "icon": "👗", "unit": "個", "color": "#3d8b74" }
+    {
+      "id": "gold",
+      "name": "資金",
+      "icon": "🪙",
+      "unit": "G",
+      "color": "#d4a017"
+    },
+    {
+      "id": "frame",
+      "name": "フレーム",
+      "icon": "⚙️",
+      "unit": "個",
+      "color": "#607d8b"
+    },
+    {
+      "id": "skin",
+      "name": "スキン",
+      "icon": "✨",
+      "unit": "個",
+      "color": "#d88c9a"
+    },
+    {
+      "id": "parts",
+      "name": "パーツ",
+      "icon": "🔩",
+      "unit": "個",
+      "color": "#8d6e63"
+    },
+    {
+      "id": "accessory",
+      "name": "アクセサリー",
+      "icon": "🎀",
+      "unit": "個",
+      "color": "#9c6ade"
+    },
+    {
+      "id": "dress",
+      "name": "ドレス",
+      "icon": "👗",
+      "unit": "個",
+      "color": "#3d8b74"
+    }
   ],
   "seasonPresets": {
-    "春": { "icon": "🌸", "baseCost": 1500, "baseReq": 18, "tierStep": 2 },
-    "夏": { "icon": "🌻", "baseCost": 2400, "baseReq": 24, "tierStep": 2 },
-    "秋": { "icon": "🍁", "baseCost": 3200, "baseReq": 30, "tierStep": 3 },
-    "冬": { "icon": "❄️", "baseCost": 4000, "baseReq": 36, "tierStep": 3 }
+    "春": {
+      "icon": "🌸",
+      "baseCost": 1500,
+      "baseReq": 18,
+      "tierStep": 2
+    },
+    "夏": {
+      "icon": "🌻",
+      "baseCost": 2400,
+      "baseReq": 24,
+      "tierStep": 2
+    },
+    "秋": {
+      "icon": "🍁",
+      "baseCost": 3200,
+      "baseReq": 30,
+      "tierStep": 3
+    },
+    "冬": {
+      "icon": "❄️",
+      "baseCost": 4000,
+      "baseReq": 36,
+      "tierStep": 3
+    }
   }
 }
