@@ -370,7 +370,7 @@
 
 .garden-bottom-dock{display:flex;justify-content:flex-end}
 .garden-home-btn{padding:10px 22px;font-size:1rem;font-weight:bold;border-radius:10px;cursor:pointer}
-.palace-fountain{cursor:pointer}
+.palace-fountain{cursor:pointer;pointer-events:auto;z-index:7;flex-direction:column}
 .fountain-label{text-align:center;font-size:.75rem;font-weight:bold;color:#fde68a;text-shadow:0 1px 3px #000}
 .zukan-card{max-height:85vh;display:flex;flex-direction:column}
 .zukan-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;overflow-y:auto;padding:4px}
