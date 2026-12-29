@@ -19,9 +19,9 @@
     "rows": 7,
     "cols": 7,
     "maxMoves": 12,
-    "goldPerTile": 8,
     "specialSpawnBonus": 50,
-    "specialClearBonus": 30
+    "specialClearBonus": 30,
+    "goldTileValue": 500
   },
   "resources": [
     {

@@ -27,7 +27,7 @@
       this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
 
       this.stageMaterials = [...def.mats];
-      window.PuzzleDefs.TILE_TYPES = [...this.stageMaterials, "leaf"];
+      window.PuzzleDefs.TILE_TYPES = [...this.stageMaterials, "leaf", ...(def.gold ? ["gold"] : [])];
 
       this.resultModal.classList.add("hidden");
       this.tileLayer.innerHTML = "";
@@ -63,7 +63,7 @@
       this.renderGoalPanel();
       this.renderSessionLoot();
       const icons = this.stageMaterials.map((m) => window.App.getResourceIcon(m)).join(" ");
-      this.showCutin(`${icons} ＋ 🌿【${def.gimmick}】`, "#a7f3d0");
+      this.showCutin(`${icons} ＋ 🌿${def.gold ? " 🪙" : ""}【${def.gimmick}】`, "#a7f3d0");
     }
 
     renderBoardDecor() {
@@ -609,7 +609,7 @@
       const state = window.App.gameState;
       const cfg = state.config?.puzzleConfig || {};
       const comboMul = 1 + Math.max(0, this.combo - 1) * 0.5;
-      let earned = Math.round((cfg.goldPerTile || 8) * comboMul);
+      let earned = tile.type === "gold" ? Math.round((cfg.goldTileValue || 500) * comboMul) : 0;
       if (tile.specialId) earned += cfg.specialClearBonus || 30;
       state.gold += earned;
       this.sessionLoot.gold += earned;

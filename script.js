@@ -22,7 +22,7 @@ window.App = {
   },
   getResourceIcon(typeId) {
     const res = window.App.gameState.config.resources.find((r) => r.id === typeId);
-    return res ? res.icon : (typeId === "leaf" ? "🌿" : "?");
+    return res ? res.icon : (typeId === "leaf" ? "🌿" : typeId === "gold" ? "🪙" : "?");
   },
   getResourceName(typeId) {
     const res = window.App.gameState.config.resources.find((r) => r.id === typeId);
@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=26"),
-      fetch("./flowers.json?v=26")
+      fetch("./data.json?v=27"),
+      fetch("./flowers.json?v=27")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -596,7 +596,7 @@ function renderBoardSelect() {
   if (!grid || !window.BOARD_DEFS) return;
   grid.innerHTML = "";
   window.BOARD_DEFS.forEach((def, idx) => {
-    const icons = def.mats.map((m) => window.App.getResourceIcon(m)).join(" ");
+    const icons = def.mats.map((m) => window.App.getResourceIcon(m)).join(" ") + (def.gold ? " 🪙" : "");
     let mini = "";
     def.map.forEach((row, r) => {
       [...row].forEach((ch, c) => {
