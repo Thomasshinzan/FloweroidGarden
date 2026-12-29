@@ -2,7 +2,7 @@
   "gameTitle": "Floweroid Garden",
   "gameSubtitle": "〜花と歯車のドール工房〜",
   "initialStatus": {
-    "gold": 1800,
+    "gold": 3600,
     "materials": {
       "frame": 3,
       "skin": 2,
@@ -12,8 +12,8 @@
     }
   },
   "recipeConfig": {
-    "gachaCost": 600,
-    "selectCost": 30000
+    "gachaCost": 1200,
+    "selectCost": 60000
   },
   "puzzleConfig": {
     "rows": 7,
@@ -70,27 +70,27 @@
   "seasonPresets": {
     "春": {
       "icon": "🌸",
-      "baseCost": 9000,
-      "baseReq": 162,
-      "tierStep": 18
+      "baseCost": 18000,
+      "baseReq": 324,
+      "tierStep": 36
     },
     "夏": {
       "icon": "🌻",
-      "baseCost": 14400,
-      "baseReq": 216,
-      "tierStep": 18
+      "baseCost": 28800,
+      "baseReq": 432,
+      "tierStep": 36
     },
     "秋": {
       "icon": "🍁",
-      "baseCost": 19200,
-      "baseReq": 270,
-      "tierStep": 24
+      "baseCost": 38400,
+      "baseReq": 540,
+      "tierStep": 48
     },
     "冬": {
       "icon": "❄️",
-      "baseCost": 24000,
-      "baseReq": 324,
-      "tierStep": 24
+      "baseCost": 48000,
+      "baseReq": 648,
+      "tierStep": 48
     }
   }
 }

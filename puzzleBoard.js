@@ -29,7 +29,7 @@ class FloweroidPuzzleBoard {
     this.rows = 8;
     this.cols = 8;
     this.minMatchLength = 3;
-    this.timings = { swap: 200, matchPop: 260, fall: 300 };
+    this.timings = { swap: 120, matchPop: 160, fall: 180 };
 
     this.grid = [];
     this.moves = 25;
