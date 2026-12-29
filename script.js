@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=18"),
-      fetch("./flowers.json?v=18")
+      fetch("./data.json?v=19"),
+      fetch("./flowers.json?v=19")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -150,7 +150,7 @@ function buildDollCatalog(flowersData) {
         icon: preset.icon,
         name: flower["名前"],
         kana: flower["ふりがな"],
-        cost: preset.baseCost + tier * 350,
+        cost: preset.baseCost + tier * 2100,
         requirements: {
           frame: base,
           skin: Math.round(base * 0.8),
