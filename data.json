@@ -70,27 +70,27 @@
   "seasonPresets": {
     "春": {
       "icon": "🌸",
-      "baseCost": 1500,
-      "baseReq": 27,
-      "tierStep": 3
+      "baseCost": 3000,
+      "baseReq": 54,
+      "tierStep": 6
     },
     "夏": {
       "icon": "🌻",
-      "baseCost": 2400,
-      "baseReq": 36,
-      "tierStep": 3
+      "baseCost": 4800,
+      "baseReq": 72,
+      "tierStep": 6
     },
     "秋": {
       "icon": "🍁",
-      "baseCost": 3200,
-      "baseReq": 45,
-      "tierStep": 4
+      "baseCost": 6400,
+      "baseReq": 90,
+      "tierStep": 8
     },
     "冬": {
       "icon": "❄️",
-      "baseCost": 4000,
-      "baseReq": 54,
-      "tierStep": 4
+      "baseCost": 8000,
+      "baseReq": 108,
+      "tierStep": 8
     }
   }
 }
