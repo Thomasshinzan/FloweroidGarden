@@ -301,8 +301,10 @@
 
         for (const t of eff.targets) {
           const tk = `${t.r},${t.c}`;
-          destroySet.add(tk);
           const targetTile = this.grid[t.r]?.[t.c];
+          if (targetTile?.specialId === "mega_6") continue; // 稲妻は効果で発動・破壊されない
+          destroySet.add(tk);
+          if (curr.specialId === "mega_6") continue; // 稲妻の範囲外連鎖なし
           if (targetTile?.specialId && !activated.has(tk)) {
             queue.push({ r: t.r, c: t.c, specialId: targetTile.specialId, swappedWithType: null });
           }
@@ -351,13 +353,14 @@
       let rectBounds = null;
       const beams = [];
 
-      const addDestroy = (r, c) => {
+      const addDestroy = (r, c, chain = true) => {
         if (!this.isValidCell(r, c) || !this.grid[r][c]) return;
         const k = `${r},${c}`;
         if (preserved.has(k)) return;
-        destroySet.add(k);
         const t = this.grid[r][c];
-        if (t?.specialId && !activated.has(k)) {
+        if (t?.specialId === "mega_6" && !activated.has(k)) return; // 稲妻はマージ以外で発動・破壊されない
+        destroySet.add(k);
+        if (chain && t?.specialId && !activated.has(k)) {
           queue.push({ r, c, specialId: t.specialId, swappedWithType: null });
         }
       };
@@ -387,7 +390,7 @@
         const types = [...window.PuzzleDefs.TILE_TYPES].sort(() => Math.random() - 0.5).slice(0, 2);
         for (let r = 0; r < this.rows; r++) {
           for (let c = 0; c < this.cols; c++) {
-            if (types.includes(this.grid[r][c]?.type)) addDestroy(r, c);
+            if (types.includes(this.grid[r][c]?.type)) addDestroy(r, c, false);
           }
         }
       } else if (rank1 === "J" && rank2 === "J") {
@@ -451,8 +454,9 @@
         eff.targets.forEach((t) => {
           const tk = `${t.r},${t.c}`;
           if (preserved.has(tk)) return;
-          destroySet.add(tk);
           const tt = this.grid[t.r]?.[t.c];
+          if (tt?.specialId === "mega_6" && !activated.has(tk)) return;
+          destroySet.add(tk);
           if (tt?.specialId && !activated.has(tk)) {
             queue.push({ r: t.r, c: t.c, specialId: tt.specialId, swappedWithType: null });
           }
@@ -527,8 +531,10 @@
           for (const t of eff.targets) {
             const tk = `${t.r},${t.c}`;
             if (protectedKeys.has(tk)) continue;
-            destroySet.add(tk);
             const tt = this.grid[t.r]?.[t.c];
+            if (tt?.specialId === "mega_6") continue; // 稲妻は効果で発動・破壊されない
+            destroySet.add(tk);
+            if (trig.specialId === "mega_6") continue; // 稲妻の範囲外連鎖なし
             if (tt?.specialId && !activated.has(tk)) {
               triggers.push({ r: t.r, c: t.c, specialId: tt.specialId, swappedWithType: null });
             }
