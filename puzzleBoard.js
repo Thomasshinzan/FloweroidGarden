@@ -353,6 +353,7 @@ class FloweroidPuzzleBoard {
         if (!t) continue;
         if (seen.has(t)) { this.grid[r][c] = null; continue; }
         seen.add(t);
+        t.el.classList.remove("matched", "skill-targeted", "skill-activating");
         if (!t.el.isConnected) this.tileLayer.appendChild(t.el);
         this.updateTilePosition(t, r, c, false);
       }
