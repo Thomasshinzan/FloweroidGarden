@@ -29,7 +29,7 @@ class FloweroidPuzzleBoard {
     this.rows = 8;
     this.cols = 8;
     this.minMatchLength = 3;
-    this.timings = { swap: 120, matchPop: 160, fall: 180 };
+    this.timings = { swap: 200, matchPop: 260, fall: 300 };
 
     this.grid = [];
     this.moves = 25;
@@ -112,7 +112,7 @@ class FloweroidPuzzleBoard {
     if (!tile || !spec) return;
     const baseIcon = window.App.getResourceIcon(tile.type);
     tile.specialId = specialId;
-    tile.el.classList.remove("matched", "selected", "rank-J", "rank-Q", "rank-K", "rank-A");
+    tile.el.classList.remove("matched", "skill-targeted", "skill-activating", "selected", "rank-J", "rank-Q", "rank-K", "rank-A");
     tile.el.classList.add("special-card", `rank-${spec.rank}`);
     tile.el.innerHTML = `<span>${spec.icon}</span><span class="special-badge-sub">${baseIcon}</span>`;
   }
