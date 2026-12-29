@@ -613,7 +613,7 @@
       if (tile.specialId) earned += cfg.specialClearBonus || 30;
       state.gold += earned;
       this.sessionLoot.gold += earned;
-      if (tile.type !== "gold" && tile.type !== "leaf") {
+      if (["frame","skin","parts","accessory","dress"].includes(tile.type)) {
         state.materials[tile.type] = (state.materials[tile.type] || 0) + 1;
         this.sessionLoot[tile.type] = (this.sessionLoot[tile.type] || 0) + 1;
       }

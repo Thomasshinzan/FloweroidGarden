@@ -96,7 +96,7 @@ class FloweroidPuzzleBoard {
 
     if (spec) {
       el.classList.add("special-card", `rank-${spec.rank}`);
-      el.innerHTML = `<span>${spec.icon}</span><span class="special-badge-sub">${baseIcon}</span>`;
+      el.innerHTML = `<span>${spec.icon}</span>`;
     } else {
       el.innerHTML = `<span>${baseIcon}</span>`;
     }
@@ -114,7 +114,7 @@ class FloweroidPuzzleBoard {
     tile.specialId = specialId;
     tile.el.classList.remove("matched", "skill-targeted", "skill-activating", "selected", "rank-J", "rank-Q", "rank-K", "rank-A");
     tile.el.classList.add("special-card", `rank-${spec.rank}`);
-    tile.el.innerHTML = `<span>${spec.icon}</span><span class="special-badge-sub">${baseIcon}</span>`;
+    tile.el.innerHTML = `<span>${spec.icon}</span>`;
   }
 
   getCellFromEvent(e) {
@@ -161,7 +161,7 @@ class FloweroidPuzzleBoard {
     const vertSet = new Set();
     const allSet = new Set();
 
-    const matchable = (t) => t && t.type !== "crate";
+    const matchable = (t) => t && t.type !== "crate" && !t.specialId; // スペシャルは連鎖・マッチ対象外
     for (let r = 0; r < this.rows; r++) {
       if (this.wrap) {
         // 左右端がつながる円環ラン
