@@ -164,6 +164,18 @@
     }
 
     async activateSingleSpecialByTap(r, c) {
+      try {
+        await this.activateSingleSpecialByTapInner(r, c);
+      } catch (err) {
+        console.error(err);
+        this.showCutin(`エラー: ${err.message}`, "#f87171");
+        await this.applyGravityAndRefill();
+      } finally {
+        this.isBusy = false;
+      }
+    }
+
+    async activateSingleSpecialByTapInner(r, c) {
       const tile = this.grid[r]?.[c];
       if (!tile || !tile.specialId) return;
 
@@ -181,6 +193,18 @@
     }
 
     async attemptSwap(posA, posB) {
+      try {
+        await this.attemptSwapInner(posA, posB);
+      } catch (err) {
+        console.error(err);
+        this.showCutin(`エラー: ${err.message}`, "#f87171");
+        await this.applyGravityAndRefill();
+      } finally {
+        this.isBusy = false;
+      }
+    }
+
+    async attemptSwapInner(posA, posB) {
       if (!this.canSwap(posA, posB)) return;
       this.isBusy = true;
 
@@ -470,8 +494,9 @@
     async resolveCascadeLoop(initialMatchData) {
       const specDefs = window.PuzzleDefs.SPECIAL_DEFS;
       let current = initialMatchData;
+      let cascadeGuard = 0;
 
-      while (current.cells.length > 0) {
+      while (current.cells.length > 0 && cascadeGuard++ < 60) {
         this.combo++;
         this.updateHUD(true);
 
