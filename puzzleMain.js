@@ -847,7 +847,7 @@
         statusEl.classList.remove("cleared", "blocked");
         reqGrid.innerHTML = stageMats
           .map((key) => `<div class="goal-chip met">${window.App.getResourceIcon(key)}採集可</div>`)
-          .join("") + `<div class="goal-chip">🌿資金のみ</div>`;
+          .join("") + `<div class="goal-chip">🌿素材・資金なし</div>`;
         return;
       }
 
