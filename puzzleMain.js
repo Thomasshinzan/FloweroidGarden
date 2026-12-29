@@ -390,7 +390,7 @@
         const types = [...window.PuzzleDefs.TILE_TYPES].sort(() => Math.random() - 0.5).slice(0, 2);
         for (let r = 0; r < this.rows; r++) {
           for (let c = 0; c < this.cols; c++) {
-            if (types.includes(this.grid[r][c]?.type)) addDestroy(r, c, false);
+            if (types.includes(this.grid[r][c]?.type) && !this.grid[r][c]?.specialId) addDestroy(r, c, false);
           }
         }
       } else if (rank1 === "J" && rank2 === "J") {

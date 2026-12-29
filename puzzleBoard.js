@@ -333,7 +333,7 @@ class FloweroidPuzzleBoard {
       if (targetType) {
         for (let row = 0; row < this.rows; row++) {
           for (let col = 0; col < this.cols; col++) {
-            if (canHit(row, col) && this.grid[row][col]?.type === targetType) {
+            if (canHit(row, col) && this.grid[row][col]?.type === targetType && !this.grid[row][col]?.specialId) {
               targets.push({ r: row, c: col });
             }
           }
