@@ -86,8 +86,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=19"),
-      fetch("./flowers.json?v=19")
+      fetch("./data.json?v=20"),
+      fetch("./flowers.json?v=20")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -434,7 +434,7 @@ function renderWorkshopSingle() {
     stageEl.innerHTML = `
       <div class="empty-workshop-msg">
         <p>表示できるドール設計図がありません。</p>
-        <p>上の「🔮 設計図ガチャ (100G)」を回して<br>最初のドールレシピを手に入れましょう！</p>
+        <p>上の「🔮 設計図ガチャ (600G)」を回して<br>最初のドールレシピを手に入れましょう！</p>
       </div>
     `;
     return;

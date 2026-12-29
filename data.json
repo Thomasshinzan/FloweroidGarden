@@ -2,7 +2,7 @@
   "gameTitle": "Floweroid Garden",
   "gameSubtitle": "〜花と歯車のドール工房〜",
   "initialStatus": {
-    "gold": 300,
+    "gold": 1800,
     "materials": {
       "frame": 3,
       "skin": 2,
@@ -12,8 +12,8 @@
     }
   },
   "recipeConfig": {
-    "gachaCost": 100,
-    "selectCost": 10000
+    "gachaCost": 600,
+    "selectCost": 30000
   },
   "puzzleConfig": {
     "rows": 7,
