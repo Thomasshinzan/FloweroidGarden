@@ -391,3 +391,5 @@
 .card-tile.crate-tile{background:linear-gradient(145deg,#92400e,#451a03);border-color:#f59e0b}
 .card-tile.frozen-tile{outline:3px solid #7dd3fc;filter:saturate(.4) brightness(1.2)}
 .card-tile.flip-tile{outline:2px dashed #c084fc}
+
+.wall-overlay{position:absolute;background:#f59e0b;border-radius:3px;z-index:8;pointer-events:none;box-shadow:0 0 6px rgba(245,158,11,.8)}

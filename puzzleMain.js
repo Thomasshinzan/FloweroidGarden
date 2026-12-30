@@ -73,6 +73,26 @@
     }
 
     renderBoardDecor() {
+      this.fxLayer.querySelectorAll(".wall-overlay").forEach((el) => el.remove());
+      const mkWall = (r, c, vertical) => {
+        const el = document.createElement("div");
+        el.className = "wall-overlay";
+        const span = 100 / this.cols;
+        if (vertical) {
+          el.style.left = `calc(${(c + 1) * span}% - 3px)`;
+          el.style.top = `${r * span}%`;
+          el.style.width = "6px";
+          el.style.height = `${span}%`;
+        } else {
+          el.style.left = `${c * span}%`;
+          el.style.top = `calc(${(r + 1) * span}% - 3px)`;
+          el.style.width = `${span}%`;
+          el.style.height = "6px";
+        }
+        this.fxLayer.appendChild(el);
+      };
+      this.vWalls.forEach((k) => { const [r, c] = k.split(",").map(Number); mkWall(r, c, true); });
+      this.hWalls.forEach((k) => { const [r, c] = k.split(",").map(Number); mkWall(r, c, false); });
       const cells = this.gridBg.children;
       for (let r = 0; r < this.rows; r++) {
         for (let c = 0; c < this.cols; c++) {
