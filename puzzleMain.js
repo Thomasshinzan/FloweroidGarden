@@ -27,7 +27,7 @@
       this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
       this.sessionTickets = 0;
       this.condAwarded = false;
-      this.stats = { cratesBroken: 0, thawed: 0, maxCombo: 0, flipMatch: false, wrapMatch: false };
+      this.stats = { cratesBroken: 0, thawed: 0, maxCombo: 0, flipMatch: false, wrapMatch: false, specials: 0 };
       this.boardDef = def;
 
       this.stageMaterials = [...def.mats];
@@ -687,7 +687,11 @@
     }
 
     async finishTurnCheck() {
-      this.checkBoardCondition();
+      if (this.checkBoardCondition()) {
+        this.stageCleared = true;
+        this.showResultModal(true);
+        return;
+      }
       const target = window.App.getTargetDoll();
       if (target && window.App.canCraftDoll(target)) {
         this.stageCleared = true;
@@ -862,7 +866,7 @@
         statusEl.classList.remove("cleared", "blocked");
         reqGrid.innerHTML = stageMats
           .map((key) => `<div class="goal-chip met">${window.App.getResourceIcon(key)}採集可</div>`)
-          .join("") + `<div class="goal-chip">🌿素材・資金なし</div><div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond || ""}で+5${this.condAwarded ? " ✓" : ""}</div>`;
+          .join("") + `<div class="goal-chip">🌿素材・資金なし</div><div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().cur}/${this.conditionProgress().n}${this.condAwarded ? " ✓" : ""}</div>`;
         return;
       }
 
@@ -900,7 +904,7 @@
         return `<div class="goal-chip ${cls}">${icon}${cur}/${req}${suffix}</div>`;
       }).join("");
 
-      const condChip = `<div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond || ""}で+5${this.condAwarded ? " ✓" : ""}</div>`;
+      const condChip = `<div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().cur}/${this.conditionProgress().n}${this.condAwarded ? " ✓" : ""}</div>`;
       reqGrid.innerHTML = goldChip + matChips + condChip;
     }
 
@@ -919,29 +923,32 @@
           : `<span class="loot-title">4個以上でスペシャル生成！</span>`;
     }
 
-    awardTickets(n) {
+    awardTickets(n, isActivation = true) {
       if (!n) return;
+      if (isActivation && this.stats) this.stats.specials += n;
       const state = window.App.gameState;
       state.tickets = (state.tickets || 0) + n;
       this.sessionTickets = (this.sessionTickets || 0) + n;
       if (typeof window.renderStatus === "function") window.renderStatus();
     }
 
+    conditionProgress() {
+      const cond = this.boardDef?.cond;
+      if (!cond) return { cur: 0, n: 0, ok: false };
+      let cur = 0;
+      if (cond.kind === "mat") cur = this.sessionLoot[cond.mat] || 0;
+      else if (cond.kind === "crate") cur = this.stats?.cratesBroken || 0;
+      else if (cond.kind === "special") cur = this.stats?.specials || 0;
+      return { cur, n: cond.n, ok: cur >= cond.n };
+    }
+
     checkBoardCondition() {
-      if (this.condAwarded || !this.boardDef) return;
-      const cond = this.boardDef.cond;
-      const st = this.stats || {};
-      let ok = false;
-      if (cond === "5連鎖") ok = st.maxCombo >= 5;
-      else if (cond === "木箱を全部壊す") ok = st.cratesBroken >= (this.totalCrates || 0) && this.totalCrates > 0;
-      else if (cond === "全部解凍") ok = st.thawed >= (this.totalFrozen || 0) && this.totalFrozen > 0;
-      else if (cond === "反転でマッチ") ok = st.flipMatch;
-      else if (cond === "端をまたぐマッチ") ok = st.wrapMatch;
-      if (ok) {
-        this.condAwarded = true;
-        this.awardTickets(5);
-        this.showCutin("🎫 条件達成！チケット+5", "#fbbf24");
-      }
+      if (this.condAwarded || !this.boardDef) return false;
+      if (!this.conditionProgress().ok) return false;
+      this.condAwarded = true;
+      this.awardTickets(5, false);
+      this.showCutin("🎫 クリア条件達成！チケット+5", "#fbbf24");
+      return true;
     }
 
     showResultModal(isStageCleared) {
@@ -951,7 +958,10 @@
       const summaryEl = document.getElementById("result-summary");
       const target = window.App.getTargetDoll();
 
-      if (isStageCleared && target) {
+      if (isStageCleared && this.condAwarded) {
+        titleEl.textContent = `🎫 クリア！「${this.boardDef?.cond?.label || ""}」`;
+        subEl.textContent = "クリア条件を達成しました！チケット+5枚。";
+      } else if (isStageCleared && target) {
         titleEl.textContent = `✨ 目標達成！「${target.name}」`;
         subEl.textContent = "必要な資金と素材がすべて揃いました！工房で製作できます。";
       } else {

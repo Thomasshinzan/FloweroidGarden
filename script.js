@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=31"),
-      fetch("./flowers.json?v=31")
+      fetch("./data.json?v=32"),
+      fetch("./flowers.json?v=32")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -618,7 +618,7 @@ function renderBoardSelect() {
     });
     const card = document.createElement("button");
     card.className = "board-card";
-    card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div><div class="board-card-desc">🎫 ${def.cond || ""}で+5枚</div>`;
+    card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div><div class="board-card-desc">🎫 クリア条件：${def.cond?.label || ""}（+5枚）</div>`;
     card.addEventListener("click", () => {
       window.selectedBoardIndex = idx;
       switchScreen("screen-puzzle");
