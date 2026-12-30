@@ -712,12 +712,8 @@
         this.showResultModal(true);
         return true;
       }
-      const target = window.App.getTargetDoll();
-      if (target && window.App.canCraftDoll(target)) {
-        this.stageCleared = true;
-        this.showResultModal(true);
-        return true;
-      }
+      // 終了はクリア条件達成か手数切れのみ。目標ドールが製作可能になっても
+      // パズルは続けられ、目標パネルに「製作可能！」と出る
       return false;
     }
 
@@ -900,7 +896,7 @@
       );
       if (isMetAll) {
         panel.classList.add("goal-cleared");
-        statusEl.textContent = "条件達成！";
+        statusEl.textContent = "製作可能！";
         statusEl.classList.add("cleared");
         statusEl.classList.remove("blocked");
       } else if (missingOutsideStage) {
@@ -983,7 +979,7 @@
       if (isStageCleared && this.condAwarded) {
         titleEl.textContent = `🎫 クリア！「${this.boardDef?.cond?.label || ""}」`;
         subEl.textContent = "クリア条件を達成しました！チケット+5枚。";
-      } else if (isStageCleared && target) {
+      } else if (target && window.App.canCraftDoll(target)) {
         titleEl.textContent = `✨ 目標達成！「${target.name}」`;
         subEl.textContent = "必要な資金と素材がすべて揃いました！工房で製作できます。";
       } else {

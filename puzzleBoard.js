@@ -112,6 +112,11 @@ class FloweroidPuzzleBoard {
     if (!tile || !spec) return;
     const baseIcon = window.App.getResourceIcon(tile.type);
     tile.specialId = specialId;
+    if (tile.frozen) {
+      tile.frozen = false;
+      if (this.stats) this.stats.thawed++;
+      tile.el.classList.remove("frozen-tile");
+    }
     tile.el.classList.remove("matched", "skill-targeted", "skill-activating", "selected", "rank-J", "rank-Q", "rank-K", "rank-A");
     tile.el.classList.add("special-card", `rank-${spec.rank}`);
     tile.el.innerHTML = `<span>${spec.icon}</span>`;
