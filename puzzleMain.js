@@ -25,6 +25,10 @@
       this.selectedCell = null;
       this.lastSwappedCells = [];
       this.sessionLoot = { gold: 0, frame: 0, skin: 0, parts: 0, accessory: 0, dress: 0 };
+      this.sessionTickets = 0;
+      this.condAwarded = false;
+      this.stats = { cratesBroken: 0, thawed: 0, maxCombo: 0, flipMatch: false, wrapMatch: false };
+      this.boardDef = def;
 
       this.stageMaterials = [...def.mats];
       window.PuzzleDefs.TILE_TYPES = [...this.stageMaterials, "leaf", ...(def.gold ? ["gold"] : [])];
@@ -56,6 +60,8 @@
           this.grid[r][c] = tile;
         }
       }
+      this.totalCrates = def.map.join("").split("").filter((ch) => ch === "C" || ch === "D").length;
+      this.totalFrozen = def.map.join("").split("").filter((ch) => ch === "F").length;
       this.renderBoardDecor();
 
       this.ensurePlayableBoard();
@@ -311,6 +317,7 @@
         }
       }
 
+      this.awardTickets(activated.size);
       this.playSkillEffects(visuals, true);
       await this.sleep(220);
 
@@ -464,6 +471,7 @@
         });
       }
 
+      this.awardTickets(activated.size);
       this.showCutin(title, color);
       this.renderComboBeamsAndZone(beams, rectBounds, destroySet, preserved);
       if (visuals.length > 0) this.playSkillEffects(visuals, false);
@@ -503,6 +511,7 @@
 
       while (current.cells.length > 0 && cascadeGuard++ < 60) {
         this.combo++;
+        if (this.stats) this.stats.maxCombo = Math.max(this.stats.maxCombo, this.combo);
         this.updateHUD(true);
 
         const { spawnPlans, protectedKeys } = this.planSpecialSpawns(current.groups);
@@ -542,6 +551,7 @@
           }
         }
 
+        if (activated.size > 0) this.awardTickets(activated.size);
         if (visuals.length > 0) {
           this.playSkillEffects(visuals, true);
           await this.sleep(190);
@@ -602,6 +612,7 @@
       if (!tile || tile.type === "crate") return false;
       if (tile.frozen) {
         tile.frozen = false;
+        if (this.stats) this.stats.thawed++;
         tile.el.classList.remove("frozen-tile");
         tile.el.classList.remove("matched");
         return false;
@@ -629,6 +640,7 @@
           this.crateHits.add(crateKey);
           ct.hp -= 1;
           if (ct.hp <= 0) {
+            if (this.stats) this.stats.cratesBroken++;
             ct.el.remove();
             this.grid[r + dr][c + dc] = null;
             state.gold += 100;
@@ -675,6 +687,7 @@
     }
 
     async finishTurnCheck() {
+      this.checkBoardCondition();
       const target = window.App.getTargetDoll();
       if (target && window.App.canCraftDoll(target)) {
         this.stageCleared = true;
@@ -690,6 +703,7 @@
       this.flipAllTiles();
       const flipMatches = this.findAllMatches();
       if (flipMatches.cells.length > 0) {
+        if (this.stats) this.stats.flipMatch = true;
         this.combo = 0;
         await this.resolveCascadeLoop(flipMatches);
         const targetAfterFlip = window.App.getTargetDoll();
@@ -904,6 +918,31 @@
           : `<span class="loot-title">4個以上でスペシャル生成！</span>`;
     }
 
+    awardTickets(n) {
+      if (!n) return;
+      const state = window.App.gameState;
+      state.tickets = (state.tickets || 0) + n;
+      this.sessionTickets = (this.sessionTickets || 0) + n;
+      if (typeof window.renderStatus === "function") window.renderStatus();
+    }
+
+    checkBoardCondition() {
+      if (this.condAwarded || !this.boardDef) return;
+      const cond = this.boardDef.cond;
+      const st = this.stats || {};
+      let ok = false;
+      if (cond === "5連鎖") ok = st.maxCombo >= 5;
+      else if (cond === "木箱を全部壊す") ok = st.cratesBroken >= (this.totalCrates || 0) && this.totalCrates > 0;
+      else if (cond === "全部解凍") ok = st.thawed >= (this.totalFrozen || 0) && this.totalFrozen > 0;
+      else if (cond === "反転でマッチ") ok = st.flipMatch;
+      else if (cond === "端をまたぐマッチ") ok = st.wrapMatch;
+      if (ok) {
+        this.condAwarded = true;
+        this.awardTickets(5);
+        this.showCutin("🎫 条件達成！チケット+5", "#fbbf24");
+      }
+    }
+
     showResultModal(isStageCleared) {
       const state = window.App.gameState;
       const titleEl = document.getElementById("result-title");
@@ -921,7 +960,7 @@
           : "今回のパズルで獲得した資源";
       }
 
-      summaryEl.innerHTML = state.config.resources
+      summaryEl.innerHTML = `<div>🎫 チケット: <strong>+${this.sessionTickets || 0}枚</strong>（所持 ${state.tickets || 0}枚）</div>` + state.config.resources
         .map((res) => {
           const val = this.sessionLoot[res.id] || 0;
           return `<div>${res.icon} ${res.name}: <strong>+${val}${res.unit}</strong></div>`;

@@ -6,6 +6,7 @@ window.App = {
     config: null,
     dolls: [],
     gold: 0,
+    tickets: 0,
     materials: {
       frame: 0,
       skin: 0,
@@ -48,6 +49,7 @@ function saveGameData() {
   const state = window.App.gameState;
   const payload = {
     gold: state.gold,
+    tickets: state.tickets,
     materials: state.materials,
     unlockedRecipes: state.unlockedRecipes,
     unlockedDolls: state.unlockedDolls,
@@ -69,6 +71,7 @@ function loadGameData() {
     if (!raw) return false;
     const saved = JSON.parse(raw);
     state.gold = saved.gold ?? state.config.initialStatus.gold;
+    state.tickets = saved.tickets ?? 0;
     state.materials = { ...state.config.initialStatus.materials, ...(saved.materials || {}) };
     state.unlockedRecipes = Array.isArray(saved.unlockedRecipes) ? saved.unlockedRecipes : [];
     state.unlockedDolls = Array.isArray(saved.unlockedDolls) ? saved.unlockedDolls : [];
@@ -86,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=29"),
-      fetch("./flowers.json?v=29")
+      fetch("./data.json?v=30"),
+      fetch("./flowers.json?v=30")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -103,6 +106,7 @@ async function initGame() {
   const loaded = loadGameData();
   if (!loaded) {
     state.gold = state.config.initialStatus.gold;
+    state.tickets = 0;
     state.materials = { ...state.config.initialStatus.materials };
     state.unlockedRecipes = [];
     state.unlockedDolls = [];
@@ -168,6 +172,8 @@ function buildDollCatalog(flowersData) {
 function renderStatus() {
   const state = window.App.gameState;
   document.getElementById("status-gold").textContent = state.gold.toLocaleString();
+  const ticketEl = document.getElementById("status-tickets");
+  if (ticketEl) ticketEl.textContent = (state.tickets || 0).toLocaleString();
 
   const container = document.getElementById("status-materials");
   container.innerHTML = "";
@@ -204,10 +210,10 @@ function updateAcquireButtonsState() {
 
   const unobtainedCount = state.dolls.length - state.unlockedRecipes.length;
   const gachaCost = state.config.recipeConfig.gachaCost;
-  const selectCost = state.config.recipeConfig.selectCost;
+  const selectTickets = state.config.recipeConfig.selectTickets || 100;
 
   gachaBtn.disabled = unobtainedCount <= 0 || state.gold < gachaCost;
-  selectBtn.disabled = unobtainedCount <= 0 || state.gold < selectCost;
+  selectBtn.disabled = unobtainedCount <= 0 || (state.tickets || 0) < selectTickets;
 }
 
 function updateHomeTargetDisplay() {
@@ -381,10 +387,10 @@ function pullRecipeGacha() {
 
 function openSelectRecipeModal() {
   const state = window.App.gameState;
-  const cost = state.config.recipeConfig.selectCost;
+  const cost = state.config.recipeConfig.selectTickets || 100;
   const unobtained = getUnobtainedDolls();
 
-  if (state.gold < cost || unobtained.length === 0) return;
+  if ((state.tickets || 0) < cost || unobtained.length === 0) return;
 
   const listEl = document.getElementById("unobtained-recipe-list");
   listEl.innerHTML = "";
@@ -404,8 +410,8 @@ function openSelectRecipeModal() {
     `;
 
     row.querySelector(".pick-recipe-btn").addEventListener("click", () => {
-      if (state.gold < cost) return;
-      state.gold -= cost;
+      if ((state.tickets || 0) < cost) return;
+      state.tickets -= cost;
       state.unlockedRecipes.push(doll.id);
       if (!state.targetDollId) {
         state.targetDollId = doll.id;
@@ -612,7 +618,7 @@ function renderBoardSelect() {
     });
     const card = document.createElement("button");
     card.className = "board-card";
-    card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div>`;
+    card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div><div class="board-card-desc">🎫 ${def.cond || ""}で+5枚</div>`;
     card.addEventListener("click", () => {
       window.selectedBoardIndex = idx;
       switchScreen("screen-puzzle");

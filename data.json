@@ -13,7 +13,7 @@
   },
   "recipeConfig": {
     "gachaCost": 1200,
-    "selectCost": 60000
+    "selectTickets": 100
   },
   "puzzleConfig": {
     "rows": 7,

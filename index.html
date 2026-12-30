@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Floweroid Garden</title>
-  <link rel="stylesheet" href="style.css?v=29" />
-  <link rel="stylesheet" href="workshop.css?v=29" />
-  <link rel="stylesheet" href="garden.css?v=29" />
-  <link rel="stylesheet" href="puzzle.css?v=29" />
+  <link rel="stylesheet" href="style.css?v=30" />
+  <link rel="stylesheet" href="workshop.css?v=30" />
+  <link rel="stylesheet" href="garden.css?v=30" />
+  <link rel="stylesheet" href="puzzle.css?v=30" />
 </head>
 <body>
   <div id="app">
@@ -17,6 +17,8 @@
         <span class="res-icon">🪙</span>
         <span class="res-label">資金</span>
         <span id="status-gold" class="res-value">0</span>
+        <span class="res-label">🎫</span>
+        <span id="status-tickets" class="res-value">0</span>
         <span class="res-unit">G</span>
       </div>
       <div id="status-materials" class="materials-grid"></div>
@@ -91,7 +93,7 @@
           </button>
           <button id="btn-recipe-select" class="acquire-btn select-btn">
             <span class="acq-title">📜 リストから選択</span>
-            <span class="acq-cost">🪙 60,000 G（指定解放）</span>
+            <span class="acq-cost">🎫 チケット100枚（指定解放）</span>
           </button>
         </div>
 
@@ -118,7 +120,7 @@
         <div id="select-recipe-modal" class="overlay-modal hidden">
           <div class="modal-card modal-card-tall">
             <div class="modal-header-row">
-              <h3>📜 設計図を指定解放 (60,000G)</h3>
+              <h3>📜 設計図を指定解放（チケット100枚）</h3>
               <button id="btn-close-select" class="mini-back-btn">✕</button>
             </div>
             <p class="modal-sub">未獲得のレシピから好きな花を選んで解放します</p>
@@ -268,9 +270,9 @@
     </main>
   </div>
 
-  <script src="script.js?v=29"></script>
-  <script src="garden.js?v=29"></script>
-  <script src="puzzleBoard.js?v=29"></script>
-  <script src="puzzleMain.js?v=29"></script>
+  <script src="script.js?v=30"></script>
+  <script src="garden.js?v=30"></script>
+  <script src="puzzleBoard.js?v=30"></script>
+  <script src="puzzleMain.js?v=30"></script>
 </body>
 </html>
