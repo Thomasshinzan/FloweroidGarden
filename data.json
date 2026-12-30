@@ -12,8 +12,8 @@
     }
   },
   "recipeConfig": {
-    "gachaCost": 1200,
-    "selectTickets": 100
+    "gachaCost": 2000,
+    "selectTickets": 200
   },
   "puzzleConfig": {
     "rows": 7,
@@ -71,26 +71,26 @@
     "春": {
       "icon": "🌸",
       "baseCost": 18000,
-      "baseReq": 324,
-      "tierStep": 36
+      "baseReq": 260,
+      "tierStep": 29
     },
     "夏": {
       "icon": "🌻",
       "baseCost": 28800,
-      "baseReq": 432,
-      "tierStep": 36
+      "baseReq": 346,
+      "tierStep": 29
     },
     "秋": {
       "icon": "🍁",
       "baseCost": 38400,
-      "baseReq": 540,
-      "tierStep": 48
+      "baseReq": 432,
+      "tierStep": 38
     },
     "冬": {
       "icon": "❄️",
       "baseCost": 48000,
-      "baseReq": 648,
-      "tierStep": 48
+      "baseReq": 518,
+      "tierStep": 38
     }
   }
 }
