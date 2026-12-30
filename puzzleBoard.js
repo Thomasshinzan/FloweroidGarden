@@ -183,8 +183,7 @@ class FloweroidPuzzleBoard {
       let run = [];
       for (let c = 0; c <= this.cols; c++) {
         const curr = c < this.cols ? this.grid[r][c] : null;
-        const wallBreak = c > 0 && c < this.cols && this.vWalls.has(`${r},${c - 1}`);
-        if (!wallBreak && matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
+        if (matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
           run.push({ r, c });
         } else {
           if (run.length >= this.minMatchLength) {
@@ -199,8 +198,7 @@ class FloweroidPuzzleBoard {
       let run = [];
       for (let r = 0; r <= this.rows; r++) {
         const curr = r < this.rows ? this.grid[r][c] : null;
-        const wallBreak = r > 0 && r < this.rows && this.hWalls.has(`${r - 1},${c}`);
-        if (!wallBreak && matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
+        if (matchable(curr) && run.length > 0 && this.grid[run[0].r][run[0].c].type === curr.type) {
           run.push({ r, c });
         } else {
           if (run.length >= this.minMatchLength) {
