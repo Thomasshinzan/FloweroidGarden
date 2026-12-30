@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=39"),
-      fetch("./flowers.json?v=39")
+      fetch("./data.json?v=40"),
+      fetch("./flowers.json?v=40")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -179,14 +179,24 @@ function renderStatus() {
   container.innerHTML = "";
 
   const materialDefs = state.config.resources.filter((r) => r.id !== "gold");
+  const onBoardSelect = document.getElementById("screen-board-select")?.classList.contains("active");
+  const targetDoll = onBoardSelect ? window.App.getTargetDoll() : null;
   materialDefs.forEach((mat) => {
     const count = state.materials[mat.id] ?? 0;
     const chip = document.createElement("div");
     chip.className = "mat-chip";
-    chip.innerHTML = `
-      <span class="mat-icon">${mat.icon}</span>
-      <span class="mat-val">${count}</span>
-    `;
+    if (targetDoll) {
+      const req = targetDoll.requirements[mat.id] ?? 0;
+      chip.innerHTML = `
+        <span class="mat-icon">${mat.icon}</span>
+        <span class="mat-val" style="color:${count >= req ? "#4ade80" : "#fbbf24"}">${req}</span>
+      `;
+    } else {
+      chip.innerHTML = `
+        <span class="mat-icon">${mat.icon}</span>
+        <span class="mat-val">${count}</span>
+      `;
+    }
     container.appendChild(chip);
   });
 
@@ -263,6 +273,7 @@ function setupNavigation() {
 
 function switchScreen(screenId) {
   document.querySelectorAll(".screen").forEach((sec) => sec.classList.remove("active"));
+  setTimeout(() => { if (screenId !== "screen-board-select") renderStatus(); }, 0);
   const target = document.getElementById(screenId);
   if (target) {
     target.classList.add("active");
@@ -275,6 +286,7 @@ function switchScreen(screenId) {
     window.renderGardenGrid();
   } else if (screenId === "screen-board-select") {
     renderBoardSelect();
+    renderStatus();
   } else if (screenId === "screen-puzzle" && typeof window.startNewPuzzle === "function") {
     window.startNewPuzzle(window.selectedBoardIndex || 0);
   } else if (screenId === "screen-home") {
