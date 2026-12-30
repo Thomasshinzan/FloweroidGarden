@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=40"),
-      fetch("./flowers.json?v=40")
+      fetch("./data.json?v=41"),
+      fetch("./flowers.json?v=41")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -606,8 +606,17 @@ function renderBoardSelect() {
   const grid = document.getElementById("board-select-grid");
   if (!grid || !window.BOARD_DEFS) return;
   grid.innerHTML = "";
+  const state = window.App.gameState;
+  const targetDoll = window.App.getTargetDoll();
+  const shortMats = targetDoll
+    ? window.App.MATERIAL_KEYS.filter((k) => (state.materials[k] || 0) < (targetDoll.requirements[k] ?? 0))
+    : [];
+  const goldShort = targetDoll ? state.gold < targetDoll.cost : false;
   window.BOARD_DEFS.forEach((def, idx) => {
-    const icons = def.mats.map((m) => window.App.getResourceIcon(m)).join(" ") + (def.gold ? " 🪙" : "");
+    const icons = def.mats.map((m) => {
+      const cls = !targetDoll ? "" : shortMats.includes(m) ? "mat-needed" : "mat-enough";
+      return `<span class="${cls}">${window.App.getResourceIcon(m)}</span>`;
+    }).join(" ") + (def.gold ? ` <span class="${targetDoll && goldShort ? "mat-needed" : targetDoll ? "mat-enough" : ""}">🪙</span>` : "");
     let mini = "";
     def.map.forEach((row, r) => {
       [...row].forEach((ch, c) => {
@@ -622,7 +631,9 @@ function renderBoardSelect() {
       });
     });
     const card = document.createElement("button");
-    card.className = "board-card";
+    const suppliesNeeded = def.mats.some((m) => shortMats.includes(m)) || (def.gold && goldShort);
+    const anythingShort = shortMats.length > 0 || goldShort;
+    card.className = "board-card" + (targetDoll && anythingShort ? (suppliesNeeded ? " board-needed" : " board-unneeded") : "");
     card.innerHTML = `<div class="board-card-icons">${icons} 🌿</div><div class="mini-board">${mini}</div><div class="board-card-gimmick">【${def.gimmick}】</div><div class="board-card-desc">${def.desc}</div><div class="board-card-desc">🎫 クリア条件：${def.cond?.label || ""}（+5枚）</div>`;
     card.addEventListener("click", () => {
       window.selectedBoardIndex = idx;

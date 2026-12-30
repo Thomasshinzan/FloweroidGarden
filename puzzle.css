@@ -393,3 +393,8 @@
 .card-tile.flip-tile{outline:2px dashed #c084fc}
 
 .wall-overlay{position:absolute;background:#f59e0b;border-radius:3px;z-index:8;pointer-events:none;box-shadow:0 0 6px rgba(245,158,11,.8)}
+
+.board-card.board-needed{outline:2px solid #fbbf24;box-shadow:0 0 10px rgba(251,191,36,.45)}
+.board-card.board-unneeded{opacity:.55}
+.board-card-icons .mat-needed{font-size:1.45rem;text-shadow:0 0 8px rgba(251,191,36,.9)}
+.board-card-icons .mat-enough{opacity:.35}
