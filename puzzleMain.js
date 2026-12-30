@@ -706,36 +706,37 @@
       await this.sleep(250);
     }
 
-    async finishTurnCheck() {
+    checkStageEnd() {
       if (this.checkBoardCondition()) {
         this.stageCleared = true;
         this.showResultModal(true);
-        return;
+        return true;
       }
       const target = window.App.getTargetDoll();
       if (target && window.App.canCraftDoll(target)) {
         this.stageCleared = true;
         this.showResultModal(true);
-        return;
+        return true;
       }
+      return false;
+    }
 
-      if (this.moves <= 0) {
-        this.showResultModal(false);
-        return;
-      }
+    async finishTurnCheck() {
+      if (this.checkStageEnd()) return;
 
+      // 反転は手の解決の一部。最終手でも反転連鎖まで解決してから終了判定する
       this.flipAllTiles();
       const flipMatches = this.findAllMatches();
       if (flipMatches.cells.length > 0) {
         if (this.stats) this.stats.flipMatch = true;
         this.combo = 0;
         await this.resolveCascadeLoop(flipMatches);
-        const targetAfterFlip = window.App.getTargetDoll();
-        if (targetAfterFlip && window.App.canCraftDoll(targetAfterFlip)) {
-          this.stageCleared = true;
-          this.showResultModal(true);
-          return;
-        }
+        if (this.checkStageEnd()) return;
+      }
+
+      if (this.moves <= 0) {
+        this.showResultModal(false);
+        return;
       }
       // 空きマス・表示消失タイルがあれば補充してから次へ
       let needsRepair = false;
@@ -749,6 +750,7 @@
         await this.applyGravityAndRefill();
         const repairMatches = this.findAllMatches();
         if (repairMatches.cells.length > 0) await this.resolveCascadeLoop(repairMatches);
+        if (this.checkStageEnd()) return;
       }
       await this.ensurePlayableBoard();
     }
