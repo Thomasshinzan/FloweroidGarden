@@ -12,16 +12,16 @@ window.PuzzleDefs = {
 };
 
 window.BOARD_DEFS = [
-  { mats:["frame","skin","parts"], gold:true, gimmick:"穴", desc:"四隅が欠けた盤面", cond:{kind:"mat",mat:"frame",n:40,label:"フレーム40個"}, map:["##....##","#......#","........","........","........","........","#......#","##....##"] },
-  { mats:["frame","skin","accessory"], gimmick:"木箱", desc:"隣で消すと壊れる木箱", cond:{kind:"crate",n:8,label:"木箱8個全部壊す"}, map:["........","..C..C..","........","...CC...","...CC...","........","..C..C..","........"] },
-  { mats:["frame","skin","dress"], gimmick:"凍結", desc:"凍ったタイルは動かせない", cond:{kind:"mat",mat:"dress",n:30,label:"ドレス30個"}, map:["........",".F....F.","........","...FF...","...FF...","........",".F....F.","........"] },
-  { mats:["frame","parts","accessory"], gold:true, gimmick:"仕切り", desc:"仕切りは入れ替えだけ止まる（並べば消える）", cond:{kind:"special",n:5,label:"スペシャル5個発動"}, map:["........","........","........","........","........","........","........","........"], vWalls:["1,3","2,3","3,3","4,3","5,3","6,3"] },
-  { mats:["frame","parts","dress"], gimmick:"床", desc:"床は入れ替え・落下だけ止まる（並べば消える）", cond:{kind:"mat",mat:"parts",n:40,label:"パーツ40個"}, map:["........","........","........","........","........","........","........","........"], hWalls:["3,1","3,2","3,3","3,4","3,5","3,6"] },
-  { mats:["frame","accessory","dress"], gold:true, gimmick:"反転", desc:"反転タイルは毎手素材⇄葉に変わる", cond:{kind:"mat",mat:"accessory",n:40,label:"アクセサリー40個"}, map:["........","..X..X..","........",".X....X.",".X....X.","........","..X..X..","........"] },
-  { mats:["skin","parts","accessory"], gold:true, gimmick:"ワープ", desc:"左右の端がつながって揃う", cond:{kind:"mat",mat:"skin",n:40,label:"スキン40個"}, map:["#......#","........","........","........","........","........","........","#......#"], wrap:true },
-  { mats:["skin","parts","dress"], gimmick:"穴", desc:"中央に大きな穴", cond:{kind:"special",n:5,label:"スペシャル5個発動"}, map:["........","........","..####..","..####..","..####..","..####..","........","........"] },
-  { mats:["skin","accessory","dress"], gimmick:"木箱（硬）", desc:"2回当てないと壊れない木箱", cond:{kind:"crate",n:4,label:"木箱4個全部壊す"}, map:["........","........","..D..D..","........","........","..D..D..","........","........"] },
-  { mats:["parts","accessory","dress"], gold:true, gimmick:"床", desc:"階段状の床", cond:{kind:"mat",mat:"dress",n:30,label:"ドレス30個"}, map:["........","........","........","........","........","........","........","........"], hWalls:["1,0","1,1","3,3","3,4","5,6","5,7"] },
+  { mats:["frame","skin","parts"], gold:true, gimmick:"穴", desc:"四隅が欠けた盤面", cond:{parts:[{kind:"mat",mat:"frame",n:60},{kind:"special",n:5}],label:"フレーム60個＋スペシャル5個"}, map:["##....##","#......#","........","........","........","........","#......#","##....##"] },
+  { mats:["frame","skin","accessory"], gimmick:"木箱", desc:"隣で消すと壊れる木箱", cond:{parts:[{kind:"crate",n:8},{kind:"mat",mat:"skin",n:30}],label:"木箱8個＋スキン30個"}, map:["........","..C..C..","........","...CC...","...CC...","........","..C..C..","........"] },
+  { mats:["frame","skin","dress"], gimmick:"凍結", desc:"凍ったタイルは動かせない", cond:{parts:[{kind:"mat",mat:"dress",n:45},{kind:"special",n:5}],label:"ドレス45個＋スペシャル5個"}, map:["........",".F....F.","........","...FF...","...FF...","........",".F....F.","........"] },
+  { mats:["frame","parts","accessory"], gold:true, gimmick:"仕切り", desc:"仕切りは入れ替えだけ止まる（並べば消える）", cond:{parts:[{kind:"special",n:8},{kind:"mat",mat:"parts",n:50}],label:"スペシャル8個＋パーツ50個"}, map:["........","........","........","........","........","........","........","........"], vWalls:["1,3","2,3","3,3","4,3","5,3","6,3"] },
+  { mats:["frame","parts","dress"], gimmick:"床", desc:"床は入れ替え・落下だけ止まる（並べば消える）", cond:{parts:[{kind:"mat",mat:"parts",n:60},{kind:"mat",mat:"frame",n:40}],label:"パーツ60個＋フレーム40個"}, map:["........","........","........","........","........","........","........","........"], hWalls:["3,1","3,2","3,3","3,4","3,5","3,6"] },
+  { mats:["frame","accessory","dress"], gold:true, gimmick:"反転", desc:"反転タイルは毎手素材⇄葉に変わる", cond:{parts:[{kind:"mat",mat:"accessory",n:60},{kind:"mat",mat:"dress",n:30}],label:"アクセサリー60個＋ドレス30個"}, map:["........","..X..X..","........",".X....X.",".X....X.","........","..X..X..","........"] },
+  { mats:["skin","parts","accessory"], gold:true, gimmick:"ワープ", desc:"左右の端がつながって揃う", cond:{parts:[{kind:"mat",mat:"skin",n:60},{kind:"special",n:5}],label:"スキン60個＋スペシャル5個"}, map:["#......#","........","........","........","........","........","........","#......#"], wrap:true },
+  { mats:["skin","parts","dress"], gimmick:"穴", desc:"中央に大きな穴", cond:{parts:[{kind:"special",n:8},{kind:"mat",mat:"dress",n:40}],label:"スペシャル8個＋ドレス40個"}, map:["........","........","..####..","..####..","..####..","..####..","........","........"] },
+  { mats:["skin","accessory","dress"], gimmick:"木箱（硬）", desc:"2回当てないと壊れない木箱", cond:{parts:[{kind:"crate",n:4},{kind:"mat",mat:"accessory",n:40}],label:"木箱4個＋アクセサリー40個"}, map:["........","........","..D..D..","........","........","..D..D..","........","........"] },
+  { mats:["parts","accessory","dress"], gold:true, gimmick:"床", desc:"階段状の床", cond:{parts:[{kind:"mat",mat:"dress",n:45},{kind:"mat",mat:"parts",n:40}],label:"ドレス45個＋パーツ40個"}, map:["........","........","........","........","........","........","........","........"], hWalls:["1,0","1,1","3,3","3,4","5,6","5,7"] },
 ];
 
 class FloweroidPuzzleBoard {

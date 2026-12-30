@@ -884,7 +884,7 @@
         statusEl.classList.remove("cleared", "blocked");
         reqGrid.innerHTML = stageMats
           .map((key) => `<div class="goal-chip met">${window.App.getResourceIcon(key)}採集可</div>`)
-          .join("") + `<div class="goal-chip">🌿素材・資金なし</div><div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().cur}/${this.conditionProgress().n}${this.condAwarded ? " ✓" : ""}</div>`;
+          .join("") + `<div class="goal-chip">🌿素材・資金なし</div><div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().text}${this.condAwarded ? " ✓" : ""}</div>`;
         return;
       }
 
@@ -922,7 +922,7 @@
         return `<div class="goal-chip ${cls}">${icon}${cur}/${req}${suffix}</div>`;
       }).join("");
 
-      const condChip = `<div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().cur}/${this.conditionProgress().n}${this.condAwarded ? " ✓" : ""}</div>`;
+      const condChip = `<div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond?.label || ""} ${this.conditionProgress().text}${this.condAwarded ? " ✓" : ""}</div>`;
       reqGrid.innerHTML = goldChip + matChips + condChip;
     }
 
@@ -952,12 +952,20 @@
 
     conditionProgress() {
       const cond = this.boardDef?.cond;
-      if (!cond) return { cur: 0, n: 0, ok: false };
-      let cur = 0;
-      if (cond.kind === "mat") cur = this.sessionLoot[cond.mat] || 0;
-      else if (cond.kind === "crate") cur = this.stats?.cratesBroken || 0;
-      else if (cond.kind === "special") cur = this.stats?.specials || 0;
-      return { cur, n: cond.n, ok: cur >= cond.n };
+      if (!cond) return { cur: 0, n: 0, ok: false, text: "" };
+      const parts = cond.parts || [cond];
+      const vals = parts.map((p) => {
+        let cur = 0;
+        if (p.kind === "mat") cur = this.sessionLoot[p.mat] || 0;
+        else if (p.kind === "crate") cur = this.stats?.cratesBroken || 0;
+        else if (p.kind === "special") cur = this.stats?.specials || 0;
+        return { cur, n: p.n, ok: cur >= p.n };
+      });
+      return {
+        cur: vals[0].cur, n: vals[0].n,
+        ok: vals.every((v) => v.ok),
+        text: vals.map((v) => `${v.cur}/${v.n}`).join("・"),
+      };
     }
 
     checkBoardCondition() {
