@@ -399,7 +399,8 @@
         collectRect();
       } else if (ranks.includes("J") && (ranks.includes("Q") || ranks.includes("K"))) {
         const qOrK = rank1 === "Q" || rank1 === "K" ? primary : secondary;
-        preserved.add(`${qOrK.r},${qOrK.c}`);
+        activated.delete(`${qOrK.r},${qOrK.c}`);
+        queue.push({ r: qOrK.r, c: qOrK.c, specialId: qOrK.tile.specialId, swappedWithType: null });
         title = "MEGA BLAST & ARROW!";
         color = "#fbbf24";
         collectRect();
