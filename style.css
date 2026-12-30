@@ -21,7 +21,7 @@
 body {
   background-color: #0f0c10;
   color: var(--text-main);
-  font-family: "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", serif;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", sans-serif;
   display: flex;
   justify-content: center;
   align-items: center;
@@ -341,3 +341,13 @@ body {
 }
 
 .reset-save-btn{padding:8px 14px;font-size:.9rem;font-weight:bold;color:#f87171;border:1px solid #f87171;border-radius:8px;background:transparent;cursor:pointer}
+
+/* 見やすさ調整 */
+body { font-size: 17px; }
+.res-value { font-size: 1.25rem; }
+.mat-chip .mat-icon { font-size: 1.3rem; }
+.mat-chip .mat-val { font-size: 1.05rem; }
+.btn-main { font-size: 1.35rem; }
+.btn-icon { font-size: 1.9rem; }
+.game-title { font-size: 2rem; }
+.showcase-doll-title { font-size: 1.1rem; }

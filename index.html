@@ -4,10 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>Floweroid Garden</title>
-  <link rel="stylesheet" href="style.css?v=32" />
-  <link rel="stylesheet" href="workshop.css?v=32" />
-  <link rel="stylesheet" href="garden.css?v=32" />
-  <link rel="stylesheet" href="puzzle.css?v=32" />
+  <link rel="stylesheet" href="style.css?v=33" />
+  <link rel="stylesheet" href="workshop.css?v=33" />
+  <link rel="stylesheet" href="garden.css?v=33" />
+  <link rel="stylesheet" href="puzzle.css?v=33" />
 </head>
 <body>
   <div id="app">
@@ -15,11 +15,11 @@
     <header class="status-header">
       <div class="gold-bar">
         <span class="res-icon">🪙</span>
-        <span class="res-label">資金</span>
         <span id="status-gold" class="res-value">0</span>
-        <span class="res-label">🎫</span>
-        <span id="status-tickets" class="res-value">0</span>
         <span class="res-unit">G</span>
+        <span class="res-icon">🎫</span>
+        <span id="status-tickets" class="res-value">0</span>
+        <span class="res-unit">枚</span>
       </div>
       <div id="status-materials" class="materials-grid"></div>
     </header>
@@ -31,7 +31,6 @@
         <div class="title-emblem">
           <div class="emblem-ornament">❖ ─── ❀ ─── ❖</div>
           <h1 id="game-title" class="game-title">Floweroid Garden</h1>
-          <p id="game-subtitle" class="game-subtitle">〜花と歯車のドール工房〜</p>
           <div class="emblem-ornament">❖ ───────── ❖</div>
         </div>
 
@@ -40,7 +39,6 @@
             <span id="home-showcase-icon" class="showcase-doll-icon">🌹</span>
           </div>
           <p id="home-showcase-name" class="showcase-doll-title">展示ドール：未設定</p>
-          <p id="home-target-info" class="showcase-caption">現在の目標：未設定（工房のガチャで設計図を獲得しよう）</p>
         </div>
 
         <nav class="main-menu">
@@ -48,7 +46,6 @@
             <span class="btn-icon">🕰️</span>
             <div class="btn-text">
               <span class="btn-main">ドール工房</span>
-              <span class="btn-sub">レシピガチャ・設計図確認・ドール製作</span>
             </div>
             <span class="btn-arrow">▶</span>
           </button>
@@ -56,8 +53,7 @@
           <button class="menu-btn btn-puzzle" id="btn-home-puzzle">
             <span class="btn-icon">🧩</span>
             <div class="btn-text">
-              <span class="btn-main">素材採集パズル</span>
-              <span id="home-puzzle-sub" class="btn-sub">資金とドール素材を集める</span>
+              <span class="btn-main">素材採集</span>
             </div>
             <span class="btn-arrow">▶</span>
           </button>
@@ -65,8 +61,8 @@
           <button class="menu-btn btn-garden" data-target="screen-garden">
             <span class="btn-icon">🌿</span>
             <div class="btn-text">
-              <span class="btn-main">秘密の花園</span>
-              <span class="btn-sub">完成したドールのコレクション (<span id="garden-count">0</span>/<span id="garden-total">100</span>)</span>
+              <span class="btn-main">ドールの花園</span>
+              <span class="btn-sub"><span id="garden-count">0</span>/<span id="garden-total">100</span></span>
             </div>
             <span class="btn-arrow">▶</span>
           </button>
@@ -270,9 +266,9 @@
     </main>
   </div>
 
-  <script src="script.js?v=32"></script>
-  <script src="garden.js?v=32"></script>
-  <script src="puzzleBoard.js?v=32"></script>
-  <script src="puzzleMain.js?v=32"></script>
+  <script src="script.js?v=33"></script>
+  <script src="garden.js?v=33"></script>
+  <script src="puzzleBoard.js?v=33"></script>
+  <script src="puzzleMain.js?v=33"></script>
 </body>
 </html>

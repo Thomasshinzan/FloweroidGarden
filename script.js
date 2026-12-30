@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=32"),
-      fetch("./flowers.json?v=32")
+      fetch("./data.json?v=33"),
+      fetch("./flowers.json?v=33")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -115,7 +115,7 @@ async function initGame() {
   }
 
   document.getElementById("game-title").textContent = state.config.gameTitle;
-  document.getElementById("game-subtitle").textContent = state.config.gameSubtitle;
+  const subEl2 = document.getElementById("game-subtitle"); if (subEl2) subEl2.textContent = state.config.gameSubtitle;
   document.getElementById("garden-total").textContent = state.dolls.length;
 
   renderStatus();
@@ -185,7 +185,6 @@ function renderStatus() {
     chip.className = "mat-chip";
     chip.innerHTML = `
       <span class="mat-icon">${mat.icon}</span>
-      <span class="mat-name">${mat.name}</span>
       <span class="mat-val">${count}</span>
     `;
     container.appendChild(chip);
@@ -237,13 +236,7 @@ function updateHomeTargetDisplay() {
     titleEl.textContent = "展示ドール：未設定";
   }
 
-  if (target) {
-    infoEl.textContent = `現在の目標：「${target.name}」のドール（費用 ${target.cost.toLocaleString()}G）`;
-    subEl.textContent = `目標「${target.name}」の素材を採集する`;
-  } else {
-    infoEl.textContent = "現在の目標：未設定（工房のガチャで設計図を獲得しよう）";
-    subEl.textContent = "資金とドール素材を集める";
-  }
+  // 現在の目標表示は廃止
 }
 window.updateHomeTargetDisplay = updateHomeTargetDisplay;
 
