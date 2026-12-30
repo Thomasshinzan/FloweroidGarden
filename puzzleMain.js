@@ -862,7 +862,7 @@
         statusEl.classList.remove("cleared", "blocked");
         reqGrid.innerHTML = stageMats
           .map((key) => `<div class="goal-chip met">${window.App.getResourceIcon(key)}採集可</div>`)
-          .join("") + `<div class="goal-chip">🌿素材・資金なし</div>`;
+          .join("") + `<div class="goal-chip">🌿素材・資金なし</div><div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond || ""}で+5${this.condAwarded ? " ✓" : ""}</div>`;
         return;
       }
 
@@ -900,7 +900,8 @@
         return `<div class="goal-chip ${cls}">${icon}${cur}/${req}${suffix}</div>`;
       }).join("");
 
-      reqGrid.innerHTML = goldChip + matChips;
+      const condChip = `<div class="goal-chip ${this.condAwarded ? "met" : ""}">🎫${this.boardDef?.cond || ""}で+5${this.condAwarded ? " ✓" : ""}</div>`;
+      reqGrid.innerHTML = goldChip + matChips + condChip;
     }
 
     renderSessionLoot() {
