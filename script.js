@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=41"),
-      fetch("./flowers.json?v=41")
+      fetch("./data.json?v=42"),
+      fetch("./flowers.json?v=42")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -189,7 +189,7 @@ function renderStatus() {
       const req = targetDoll.requirements[mat.id] ?? 0;
       chip.innerHTML = `
         <span class="mat-icon">${mat.icon}</span>
-        <span class="mat-val" style="color:${count >= req ? "#4ade80" : "#fbbf24"}">${req}</span>
+        <span class="mat-val" style="color:${count >= req ? "#4ade80" : "#fbbf24"}">${count}/${req}</span>
       `;
     } else {
       chip.innerHTML = `
