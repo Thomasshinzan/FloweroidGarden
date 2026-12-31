@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=44"),
-      fetch("./flowers.json?v=44")
+      fetch("./data.json?v=45"),
+      fetch("./flowers.json?v=45")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -441,6 +441,40 @@ function renderWorkshopSingle() {
 
   if (state.workshopIndex < 0) state.workshopIndex = 0;
   if (state.workshopIndex >= filtered.length) state.workshopIndex = filtered.length - 1;
+
+  const hasUnfinished = state.dolls.some(
+    (d) => state.unlockedRecipes.includes(d.id) && !state.unlockedDolls.includes(d.id)
+  );
+  if (!hasUnfinished) {
+    const rows = [
+      { icon: "🪙", name: "資金", owned: state.gold, unit: "G" },
+      ...window.App.MATERIAL_KEYS.map((key) => ({
+        icon: window.App.getResourceIcon(key),
+        name: window.App.getResourceName(key),
+        owned: state.materials[key] || 0,
+        unit: "個"
+      }))
+    ].map((item) => `
+        <div class="req-stat-row">
+          <div class="req-stat-top">
+            <span class="req-stat-label">${item.icon} ${item.name}</span>
+            <span class="req-stat-numbers">${item.owned.toLocaleString()} ${item.unit}</span>
+          </div>
+        </div>`).join("");
+    stageEl.innerHTML = `
+      <div class="blueprint-sheet">
+        <div class="blueprint-hero">
+          <div class="blueprint-emblem">❔</div>
+          <div class="blueprint-identity">
+            <span class="blueprint-season-tag">&nbsp;</span>
+            <div class="blueprint-name">&nbsp;</div>
+            <span class="blueprint-kana">&nbsp;</span>
+          </div>
+        </div>
+        <div class="blueprint-reqs-box">${rows}</div>
+      </div>`;
+    return;
+  }
 
   const doll = filtered[state.workshopIndex];
   const isCrafted = state.unlockedDolls.includes(doll.id);
