@@ -21,7 +21,7 @@
     "maxMoves": 20,
     "specialSpawnBonus": 50,
     "specialClearBonus": 30,
-    "goldTileValue": 200
+    "goldTileValue": 70
   },
   "resources": [
     {
