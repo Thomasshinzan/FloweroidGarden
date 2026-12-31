@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=42"),
-      fetch("./flowers.json?v=42")
+      fetch("./data.json?v=43"),
+      fetch("./flowers.json?v=43")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -179,7 +179,7 @@ function renderStatus() {
   container.innerHTML = "";
 
   const materialDefs = state.config.resources.filter((r) => r.id !== "gold");
-  const onBoardSelect = document.getElementById("screen-board-select")?.classList.contains("active");
+  const onBoardSelect = document.getElementById("screen-board-select")?.classList.contains("active") || document.getElementById("screen-puzzle")?.classList.contains("active");
   const targetDoll = onBoardSelect ? window.App.getTargetDoll() : null;
   materialDefs.forEach((mat) => {
     const count = state.materials[mat.id] ?? 0;
@@ -192,10 +192,7 @@ function renderStatus() {
         <span class="mat-val" style="color:${count >= req ? "#4ade80" : "#fbbf24"}">${count}/${req}</span>
       `;
     } else {
-      chip.innerHTML = `
-        <span class="mat-icon">${mat.icon}</span>
-        <span class="mat-val">${count}</span>
-      `;
+      return;
     }
     container.appendChild(chip);
   });
@@ -235,16 +232,7 @@ function updateHomeTargetDisplay() {
   const infoEl = document.getElementById("home-target-info");
   const subEl = document.getElementById("home-puzzle-sub");
 
-  if (showcaseDoll) {
-    iconEl.textContent = showcaseDoll.icon;
-    titleEl.textContent = `展示ドール：「${showcaseDoll.name}」`;
-  } else if (target) {
-    iconEl.textContent = target.icon;
-    titleEl.textContent = "展示ドール：未設定（花園で選択可）";
-  } else {
-    iconEl.textContent = "🌹";
-    titleEl.textContent = "展示ドール：未設定";
-  }
+  // 展示ドール表示は廃止
 
   // 現在の目標表示は廃止
 }
