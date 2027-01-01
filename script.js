@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=46"),
-      fetch("./flowers.json?v=46")
+      fetch("./data.json?v=47"),
+      fetch("./flowers.json?v=47")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -429,7 +429,12 @@ function renderWorkshopSingle() {
   stageEl.innerHTML = "";
 
   const filtered = getFilteredUnlockedDolls();
-  if (filtered.length === 0) {
+  const hasUnfinished = state.dolls.some(
+    (d) => state.unlockedRecipes.includes(d.id) && !state.unlockedDolls.includes(d.id)
+  );
+
+  // 設計図が1枚もない開始直後だけ、最初の1枚への案内を出す
+  if (state.unlockedRecipes.length === 0) {
     stageEl.innerHTML = `
       <div class="empty-workshop-msg">
         <p>表示できるドール設計図がありません。</p>
@@ -439,12 +444,6 @@ function renderWorkshopSingle() {
     return;
   }
 
-  if (state.workshopIndex < 0) state.workshopIndex = 0;
-  if (state.workshopIndex >= filtered.length) state.workshopIndex = filtered.length - 1;
-
-  const hasUnfinished = state.dolls.some(
-    (d) => state.unlockedRecipes.includes(d.id) && !state.unlockedDolls.includes(d.id)
-  );
   if (!hasUnfinished) {
     const rows = [
       { icon: "🪙", name: "資金", owned: state.gold, unit: "G" },
@@ -475,6 +474,19 @@ function renderWorkshopSingle() {
       </div>`;
     return;
   }
+
+  // 未完成の設計図はあるが、選んだ季節にはまだ1枚もない
+  if (filtered.length === 0) {
+    stageEl.innerHTML = `
+      <div class="empty-workshop-msg">
+        <p>この季節の設計図はまだありません。</p>
+      </div>
+    `;
+    return;
+  }
+
+  if (state.workshopIndex < 0) state.workshopIndex = 0;
+  if (state.workshopIndex >= filtered.length) state.workshopIndex = filtered.length - 1;
 
   const doll = filtered[state.workshopIndex];
   const isCrafted = state.unlockedDolls.includes(doll.id);
