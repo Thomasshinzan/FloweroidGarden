@@ -207,11 +207,12 @@
 
   function openZukan() {
     const state = window.App.gameState;
+    const seasonDolls = state.dolls.filter((d) => d.season === selectedGardenSeason);
     document.getElementById("zukan-title").textContent =
-      `📖 ${selectedGardenSeason}のドール図鑑（${state.unlockedDolls.filter((id) => state.dolls.find((d) => d.id === id)?.season === selectedGardenSeason).length}/25）`;
+      `📖 ${selectedGardenSeason}のドール図鑑（${seasonDolls.filter((d) => state.unlockedDolls.includes(d.id)).length}/${seasonDolls.length}）`;
     const grid = document.getElementById("zukan-grid");
     grid.innerHTML = "";
-    state.dolls.filter((d) => d.season === selectedGardenSeason).forEach((doll) => {
+    seasonDolls.forEach((doll) => {
       const unlocked = state.unlockedDolls.includes(doll.id);
       const cell = document.createElement("button");
       cell.className = unlocked ? "zukan-cell" : "zukan-cell locked";
