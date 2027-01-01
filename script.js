@@ -89,8 +89,8 @@ async function initGame() {
 
   try {
     const [configRes, flowersRes] = await Promise.all([
-      fetch("./data.json?v=45"),
-      fetch("./flowers.json?v=45")
+      fetch("./data.json?v=46"),
+      fetch("./flowers.json?v=46")
     ]);
     if (!configRes.ok || !flowersRes.ok) {
       throw new Error("JSONの読み込みに失敗しました");
@@ -605,10 +605,6 @@ function craftDoll(dollId) {
     state.materials[key] -= doll.requirements[key];
   });
   state.unlockedDolls.push(doll.id);
-
-  if (!state.showcaseDollId) {
-    state.showcaseDollId = doll.id;
-  }
 
   if (state.targetDollId === doll.id) {
     const nextDoll = state.dolls.find(

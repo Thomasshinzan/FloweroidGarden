@@ -45,14 +45,6 @@
       document.getElementById("garden-detail-modal").classList.add("hidden");
     });
 
-    document.getElementById("btn-set-showcase").addEventListener("click", () => {
-      if (!inspectingDollId) return;
-      window.App.gameState.showcaseDollId = inspectingDollId;
-      if (typeof window.saveGameData === "function") window.saveGameData();
-      if (typeof window.updateHomeTargetDisplay === "function") window.updateHomeTargetDisplay();
-      document.getElementById("garden-detail-modal").classList.add("hidden");
-      renderGardenGrid();
-    });
   }
 
   function stopRoamingLoop() {
@@ -123,18 +115,16 @@
 
     unlockedInSeason.forEach((doll) => {
       const pos = pickGardenWaypoint();
-      const isShowcase = state.showcaseDollId === doll.id;
 
       const el = document.createElement("div");
       el.className = "roaming-doll";
-      if (isShowcase) el.classList.add("is-showcase");
       el.style.left = `${pos.x}%`;
       el.style.top = `${pos.y}%`;
 
       el.innerHTML = `
         <div class="doll-avatar-orb">${doll.icon}</div>
         <div class="doll-floor-shadow"></div>
-        <div class="doll-name-tag">${isShowcase ? "👑 " : ""}${doll.name}</div>
+        <div class="doll-name-tag">${doll.name}</div>
       `;
 
       const entity = {
@@ -250,15 +240,6 @@
     document.getElementById("detail-doll-name").textContent = doll.name;
     document.getElementById("detail-doll-desc").textContent =
       `「${doll.name}（${doll.kana}）」の精髄を宿した${doll.season}の自動人形。月明かりの宮廷庭園を気ままに散策し、甘く妖しい芳香を振りまいています。`;
-
-    const showcaseBtn = document.getElementById("btn-set-showcase");
-    if (state.showcaseDollId === doll.id) {
-      showcaseBtn.textContent = "👑 現在ホーム画面に展示中";
-      showcaseBtn.disabled = true;
-    } else {
-      showcaseBtn.textContent = "🌟 ホーム画面に飾る";
-      showcaseBtn.disabled = false;
-    }
 
     document.getElementById("garden-detail-modal").classList.remove("hidden");
   }
